@@ -3,6 +3,7 @@ import type { GetStaticPaths, GetStaticProps } from 'next';
 import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import GiftPicture from '@/components/GiftPicture';
+import ShopLink from '@/components/ShopLink';
 import SaveButton from '@/components/SaveButton';
 import ShareButtons from '@/components/ShareButtons';
 import GoodFor from '@/components/GoodFor';
@@ -20,7 +21,7 @@ export default function ProductPage({ slug }: { slug: string }) {
   const trail = [{ label: 'All gifts', href: '/gifts/' }, { label: p.title, href: path }];
   const preorder = p.badge === 'Pre-Order';
   const buy = (
-    <a href={shopUrl(p.url, p.id)} target="_blank" rel="noopener noreferrer" className="btn btn-rani">{preorder ? 'Pre-order' : 'Buy'} at {brand.label}</a>
+    <ShopLink shop={p.brand} item={p.id} href={shopUrl(p.url, p.id)} className="btn btn-rani">{preorder ? 'Pre-order' : 'Buy'} at {brand.label}</ShopLink>
   );
   return (
     <>

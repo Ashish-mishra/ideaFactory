@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import Seo from '@/components/Seo';
@@ -6,13 +6,16 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { GiftGrid } from '@/components/GiftCard';
 import Faq from '@/components/Faq';
 import { type OccasionPage, occasionPages, getOccasionBySlug } from '@/lib/occasionPages';
+import { answers } from '@/lib/answers';
+import { Disclosure, IdeaRoutes } from '@/components/IdeaRoutes';
+import { emptyBrief, matchIdeas, setCurrentBrief } from '@/lib/intent';
 import { gifts } from '@/lib/catalogue';
 import { tagBySlug } from '@/lib/occasions';
 import { products } from '@/data/products';
-import { breadcrumbSchema, faqSchema, productSchema } from '@/lib/schema';
+import { articleSchema, breadcrumbSchema, faqSchema, productSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
-export default function OccasionRoute({ page }: { page: OccasionPage }) {
+export default function OccasionRoute({ page, quick }: { page: OccasionPage; quick: { question: string; answer: string } }) {
   const path = `/${page.slug}/`;
   const trail = [{ label: page.h1, href: path }];
   const here = gifts.filter((g) => g.occasions.includes(page.slug));
@@ -21,7 +24,20 @@ export default function OccasionRoute({ page }: { page: OccasionPage }) {
   const onSale = products.filter((p) => p.occasions.includes(page.slug));
   const filter = tagBySlug(page.slug)?.group === 'person' ? 'for' : 'occasion';
 
-  const schema: object[] = [faqSchema(page.faq), breadcrumbSchema(trail)];
+  const group = tagBySlug(page.slug)?.group;
+  const brief = {
+    ...emptyBrief,
+    for: group === 'person' ? page.slug : '',
+    occasion: group === 'occasion' ? page.slug : '',
+    budget: page.slug === 'unique-gifts-under-500' ? '500' : '',
+  };
+  // "Personalised" is a style rather than a brief, so list the made-to-order ideas there
+  const routed = matchIdeas(brief).filter((r) => page.slug !== 'personalized-gifts' || /personalised|custom/.test(r.item.query)).map((r) => ({ ...r, reason: '' }));
+  const findUrl = brief.for ? `/find/?for=${brief.for}` : brief.occasion ? `/find/?occasion=${brief.occasion}` : brief.budget ? `/find/?budget=${brief.budget}` : '/find/';
+  useEffect(() => setCurrentBrief({ ...emptyBrief, for: group === 'person' ? page.slug : '', occasion: group === 'occasion' ? page.slug : '' }), [group, page.slug]);
+  const updated = new Date(`${page.updated}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  const schema: object[] = [articleSchema({ title: page.h1, description: page.description, path, updated: page.updated }), faqSchema([{ q: quick.question, a: quick.answer }, ...page.faq]), breadcrumbSchema(trail)];
   if (onSale.length) {
     schema.push({
       '@context': 'https://schema.org', '@type': 'ItemList', name: page.h1, description: page.description, url: SITE_URL + path,
@@ -37,10 +53,23 @@ export default function OccasionRoute({ page }: { page: OccasionPage }) {
           <Breadcrumbs trail={trail} />
           <h1 className="h-page mt-6 max-w-4xl">{page.h1}</h1>
           <p className="mt-4 max-w-2xl text-lg">{page.intro}</p>
+          <p className="mt-4 text-sm">By the <Link href="/about/" className="link">UniqueIdeas.in team</Link>. Updated <time dateTime={page.updated}>{updated}</time>.</p>
         </div>
       </div>
 
       <div className="wrap">
+        <section className="mt-12 grid gap-6 lg:grid-cols-[1.7fr_1fr] lg:gap-16">
+          <div>
+            <h2 className="text-2xl sm:text-3xl">{quick.question}</h2>
+            <p className="mt-3 text-lg">{quick.answer}</p>
+          </div>
+          <div className="self-start rounded-art bg-wash p-6">
+            <p className="text-xl font-bold">Know what they like?</p>
+            <p className="mt-1 text-ink-soft">Add their interests and your budget to narrow this down.</p>
+            <Link href={findUrl} className="btn btn-rani mt-4">Find a gift</Link>
+          </div>
+        </section>
+
         {now.length > 0 && (
           <section className="mt-14">
             <h2 className="h-section">Order now</h2>
@@ -57,6 +86,15 @@ export default function OccasionRoute({ page }: { page: OccasionPage }) {
                 {g.body.map((para) => <p key={para} className="mt-4 text-ink-soft">{para}</p>)}
               </div>
             ))}
+          </section>
+        )}
+
+        {routed.length > 0 && (
+          <section className="mt-20">
+            <h2 className="h-section">Where to buy more ideas</h2>
+            <div className="mb-6 mt-2"><Disclosure /></div>
+            <IdeaRoutes ideas={routed.slice(0, 8)} budget={brief.budget} />
+            {routed.length > 8 && <Link href={findUrl} className="btn btn-line mt-8">See all {routed.length} ideas</Link>}
           </section>
         )}
 
@@ -103,5 +141,5 @@ export default function OccasionRoute({ page }: { page: OccasionPage }) {
 export const getStaticPaths: GetStaticPaths = async () => ({ paths: occasionPages.map((p) => ({ params: { occasion: p.slug } })), fallback: false });
 export const getStaticProps: GetStaticProps = async ({ params }) => {
   const page = getOccasionBySlug(params!.occasion as string);
-  return page ? { props: { page } } : { notFound: true };
+  return page ? { props: { page, quick: answers[page.slug] } } : { notFound: true };
 };

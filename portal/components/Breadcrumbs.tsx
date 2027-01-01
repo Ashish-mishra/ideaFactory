@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function Breadcrumbs({ trail }: { trail: { label: string; href: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
+    <nav aria-label="Breadcrumb" className="text-sm">
       <ol className="flex flex-wrap gap-x-2">
         <li><Link href="/" className="link">Home</Link></li>
         {trail.map((t, i) => (

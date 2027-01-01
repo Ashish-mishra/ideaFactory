@@ -20,6 +20,7 @@ export default function Footer() {
         <Column title="By person">{people.map((t) => <li key={t.slug}><Link href={`/${t.slug}/`}>{t.label}</Link></li>)}</Column>
         <Column title="By occasion">{[...events, ...styles].map((t) => <li key={t.slug}><Link href={`/${t.slug}/`}>{t.label}</Link></li>)}</Column>
         <Column title="Explore">
+          <li><Link href="/find/">Find a gift</Link></li>
           <li><Link href="/gifts/">All gifts</Link></li>
           <li><Link href="/ideas/">Vote for next</Link></li>
           <li><Link href="/occasions/">Gifting dates</Link></li>
@@ -28,6 +29,8 @@ export default function Footer() {
         <Column title="About">
           <li><Link href="/about/">About us</Link></li>
           <li><Link href="/help/">Help</Link></li>
+          <li><Link href="/shops/">Where we send you</Link></li>
+          <li><Link href="/partners/">List your shop</Link></li>
           <li><Link href="/privacy/">Privacy</Link></li>
           <li><Link href="/terms/">Terms</Link></li>
           {Object.entries(brandConfig).map(([k, b]) => (

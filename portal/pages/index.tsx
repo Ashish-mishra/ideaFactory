@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Seo from '@/components/Seo';
+import ShopLink from '@/components/ShopLink';
 import Finder from '@/components/Finder';
 import GiftPicture from '@/components/GiftPicture';
 import { GiftGrid } from '@/components/GiftCard';
@@ -11,7 +12,7 @@ import { brandConfig, products } from '@/data/products';
 import { giftById, gifts, voteKey } from '@/lib/catalogue';
 import { events, people } from '@/lib/occasions';
 import { helpFaq } from '@/lib/help';
-import { productSchema } from '@/lib/schema';
+import { organizationSchema, productSchema } from '@/lib/schema';
 import { SITE_NAME, SITE_URL, shopUrl } from '@/lib/site';
 import { useStore } from '@/lib/store';
 
@@ -20,6 +21,7 @@ const DESCRIPTION =
   'Unique gift ideas for every occasion: personalised keepsakes you can order today, plus new concepts we are building next. Vote for the ones you want.';
 
 const schema = [
+  { '@context': 'https://schema.org', ...organizationSchema },
   {
     '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/`, description: DESCRIPTION,
     potentialAction: {
@@ -52,7 +54,7 @@ export default function HomePage() {
 
       <section className="wrap mt-24">
         <h2 className="h-section">Order now</h2>
-        <p className="mt-2 max-w-xl text-ink-soft">Made by us and shipped across India.</p>
+        <p className="mt-2 max-w-xl text-ink-soft">Made by us and shipped across India. Need something else? <Link href="/find/" className="link">Search other shops too</Link>.</p>
         <div className="mt-8 space-y-8">
           {products.map((p, i) => (
             <article key={p.id} className="grid overflow-hidden rounded-art bg-wash md:grid-cols-2">
@@ -64,9 +66,9 @@ export default function HomePage() {
                 <p className="mt-3 text-ink-soft">{p.description}</p>
                 <p className="mt-5 flex items-center gap-3"><span className="tag text-xl [--hole:var(--color-wash)]">{p.price}</span>{p.originalPrice && <s className="text-ink-soft">{p.originalPrice}</s>}</p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <a href={shopUrl(p.url, `home-${p.id}`)} target="_blank" rel="noopener noreferrer" className="btn btn-rani">
+                  <ShopLink shop={p.brand} item={p.id} href={shopUrl(p.url, `home-${p.id}`)} className="btn btn-rani">
                     {p.badge === 'Pre-Order' ? 'Pre-order' : 'Buy'} at {brandConfig[p.brand].label}
-                  </a>
+                  </ShopLink>
                   <Link href={`/gifts/${p.id}/`} className="btn btn-line">See details</Link>
                 </div>
               </div>

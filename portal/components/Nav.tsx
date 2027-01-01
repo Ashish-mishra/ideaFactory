@@ -7,6 +7,7 @@ import { useStore } from '@/lib/store';
 import { events, people, styles, type OccasionTag } from '@/lib/occasions';
 
 const links = [
+  { href: '/find/', label: 'Find a gift' },
   { href: '/gifts/', label: 'All gifts' },
   { href: '/ideas/', label: 'Vote for next' },
   { href: '/about/', label: 'About' },
@@ -63,6 +64,7 @@ export default function Nav() {
         <Link href="/" aria-label="UniqueIdeas.in home" className="mr-auto lg:mr-6"><Logo /></Link>
 
         <nav aria-label="Main" className="mr-auto hidden items-center gap-1 lg:flex">
+          <Link href="/find/" aria-current={current('/find/')} className={item}>Find a gift</Link>
           <Link href="/gifts/" aria-current={current('/gifts/')} className={item}>All gifts</Link>
           <div ref={guidesRef} className="relative">
             <button type="button" aria-expanded={guides} aria-controls="guides" onClick={() => setGuides(!guides)} className={`${item} flex items-center gap-1`}>
@@ -79,7 +81,7 @@ export default function Nav() {
               </div>
             )}
           </div>
-          {links.slice(1).map((l) => <Link key={l.href} href={l.href} aria-current={current(l.href)} className={item}>{l.label}</Link>)}
+          {links.slice(2).map((l) => <Link key={l.href} href={l.href} aria-current={current(l.href)} className={item}>{l.label}</Link>)}
         </nav>
 
         <button type="button" onClick={() => setSearch(true)} aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-wash"><Icon name="search" /></button>

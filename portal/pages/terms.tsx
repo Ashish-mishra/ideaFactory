@@ -8,6 +8,8 @@ export default function TermsPage() {
         <p>Last updated 1 January 2027.</p>
         <h2>Orders</h2>
         <p>We don&apos;t take orders or payments on this site. Buying happens on CreateMyGift or BoxTales, under that shop&apos;s terms, delivery and returns policies. Prices here can lag behind the shop. The price on the shop page is the one that counts.</p>
+        <h2>Other shops</h2>
+        <p>We link to shops we don&apos;t run. We don&apos;t control their prices, stock, delivery or service, and a link isn&apos;t a guarantee of quality. Your contract is with the shop you buy from.</p>
         <h2>Concepts</h2>
         <p>Concepts are ideas, not offers for sale. We may change one, or never make it. A vote or a notification request doesn&apos;t reserve anything and doesn&apos;t oblige you to buy.</p>
         <h2>Voting</h2>

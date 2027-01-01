@@ -20,7 +20,7 @@ export interface OccasionPage {
 export const occasionPages: OccasionPage[] = [
   {
     slug: 'unique-gifts-for-birthday',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Birthday Gift Ideas India — Never Forgotten",
     h1: 'Unique Birthday Gift Ideas',
     description: "Unique birthday gift ideas in India: concepts for gifts that hold voices and memories, plus a practical guide to choosing well.",
@@ -62,7 +62,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-kids',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Kids in India — Screen-Free Ideas",
     h1: 'Unique Gifts for Kids',
     description: "Unique gifts for kids in India: screen-free, story-led ideas and a guide to picking by age, plus concepts we are building.",
@@ -103,7 +103,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'personalized-gifts',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Personalized Gift Ideas India — Unique & Meaningful",
     h1: 'Personalized Gift Ideas',
     description: "Personalised gift ideas in India: what makes a gift feel personal, practical ordering tips and new concepts we are developing.",
@@ -145,7 +145,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-anniversary-gifts',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Anniversary Gift Ideas India — Gifts That Mean More",
     h1: 'Unique Anniversary Gift Ideas',
     description: "Unique anniversary gift ideas in India: guides by relationship stage and new concepts like sealed voice letters. Ideas for every year together.",
@@ -175,7 +175,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-him',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Him India — Unusual Ideas for Men",
     h1: 'Unique Gifts for Him',
     description: "Unique gifts for him in India: how to choose for different personalities, plus concepts for voice-based keepsakes. Picks for every budget.",
@@ -205,7 +205,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-her',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Her India — Thoughtful Ideas for Women",
     h1: 'Unique Gifts for Her',
     description: "Unique gifts for her in India: thoughtful ideas by relationship and budget, and concepts that carry your voice. Picks for every budget.",
@@ -234,7 +234,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-under-500',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts Under ₹500 India — Thoughtful Ideas",
     h1: 'Unique Gifts Under ₹500',
     description: "Unique gifts under ₹500 in India: ideas and tips for making a small gift feel special. Gift-wrapping, personal notes and where to shop.",
@@ -263,7 +263,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-wife',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Wife India — Something Special",
     h1: 'Unique Gifts for Wife',
     description: "Unique gifts for wife in India: ideas that show attention, by occasion, plus voice-letter concepts. Includes budget and splurge picks.",
@@ -293,7 +293,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-girlfriend',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Girlfriend India — She'll Love",
     h1: 'Unique Gifts for Girlfriend',
     description: "Unique gifts for girlfriend in India: ideas by relationship stage and concepts for long-distance couples. Includes budget and splurge picks.",
@@ -322,7 +322,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-parents',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Parents India — Treasured Forever",
     h1: 'Unique Gifts for Parents',
     description: "Unique gifts for parents in India: ideas that show attention, plus concepts for simple, voice-based keepsakes. Easy to use and made to last.",
@@ -353,7 +353,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-grandparents',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Gifts for Grandparents India — Easy to Use",
     h1: 'Unique Gifts for Grandparents',
     description: "Unique gifts for grandparents in India: easy-to-use ideas and concepts that preserve their stories. Written with comfort and simplicity in mind.",
@@ -408,7 +408,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-rakhi-gifts',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Rakhi Gift Ideas India — Brother & Sister",
     h1: 'Unique Rakhi Gift Ideas',
     description: "Unique Rakhi gift ideas in India: gifts that reference your shared history, and a concept for a rakhi that plays a message.",
@@ -438,7 +438,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-wedding-gifts',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Wedding Gift Ideas India — Couples Keep",
     h1: 'Unique Wedding Gift Ideas',
     description: "Unique wedding gift ideas in India: gifts couples keep, by budget, plus a concept that holds every guest's blessing. Ideas for family, friends and colleagues.",
@@ -467,7 +467,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-newborn-baby',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Newborn Baby Gift Ideas India — Beyond Onesies",
     h1: 'Unique Gifts for Newborn Baby',
     description: "Unique newborn baby gift ideas in India: gifts for the baby and the parents, plus keepsake concepts for the first year. Practical picks and sentimental ones.",
@@ -493,7 +493,7 @@ export const occasionPages: OccasionPage[] = [
   },
   {
     slug: 'unique-gifts-for-teacher',
-    updated: '2026-11-27',
+    updated: '2027-01-01',
     title: "Unique Teacher Gift Ideas India — Ones They Keep",
     h1: 'Unique Gifts for Teacher',
     description: "Unique teacher gift ideas in India: gifts teachers keep and a concept that gathers every student's voice. Ideas for every budget and every school year.",

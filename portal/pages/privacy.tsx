@@ -13,10 +13,14 @@ export default function PrivacyPage() {
         <p>We store your vote with a random ID made by your browser and a scrambled form of your IP address. We use these to stop repeat votes. Vote records expire after about 400 days; the vote totals stay.</p>
         <h2>When you ask to be notified</h2>
         <p>We store your mobile number, the gift you asked about and the time you agreed. We use the number only to message you about that gift. A copy of the request is sent to us by WhatsApp and email so we know about it. We don&apos;t sell your number.</p>
+        <h2>When you search or use the gift finder</h2>
+        <p>We add to anonymous daily totals: which people, occasions, budgets and interests were chosen, which words were searched, and which shop links were pressed. The totals can&apos;t be traced to you. Your IP address is used in scrambled form for a few minutes to block abuse. We remove email addresses and long numbers from searches, and we count nothing if your browser sends a Global Privacy Control signal. Totals are kept for about 400 days, and we may share them with shops, for example to say how many people looked for Diwali gifts.</p>
+        <h2>When you apply to list a shop</h2>
+        <p>We store the shop name, website, email address and description you send, and use them to reply to you.</p>
         <h2>When you suggest a gift</h2>
         <p>We store the text you send and the time. Please leave personal details out of it.</p>
         <h2>Who else is involved</h2>
-        <p>The site and its data are hosted on Amazon Web Services, with the data kept in Mumbai. WhatsApp messages go through Meta. When you follow a link to CreateMyGift or BoxTales, that shop&apos;s own privacy policy applies, and the link tells the shop that you came from here.</p>
+        <p>The site and its data are hosted on Amazon Web Services, with the data kept in Mumbai. WhatsApp messages go through Meta. When you follow a link to any shop, that shop&apos;s own privacy policy applies. Links to CreateMyGift and BoxTales tell them that you came from here.</p>
         <p>We don&apos;t use advertising cookies or third-party analytics on this site.</p>
         <h2>Having your number removed</h2>
         <p>Reply STOP to any WhatsApp message from us, or <Link href="/help/">contact us</Link> and ask for it to be deleted.</p>

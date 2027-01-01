@@ -47,6 +47,33 @@ export class InterestStack extends cdk.Stack {
       bundling: { minify: true, sourceMap: false, externalModules: ["@aws-sdk/*"] },
     });
     table.grantReadWriteData(fn);
+
+    // Anonymous demand counts, shop applications and the owner's insights report.
+    // Create the access key once: aws ssm put-parameter --type SecureString --name /ideafactory/insights-token --value <long random string>
+    const tokenParam = "/ideafactory/insights-token";
+    const demandFn = new nodejs.NodejsFunction(this, "DemandFn", {
+      entry: path.join(__dirname, "..", "lambda", "interest", "demand.ts"),
+      runtime: lambda.Runtime.NODEJS_20_X,
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(15),
+      architecture: lambda.Architecture.ARM_64,
+      environment: {
+        INTEREST_TABLE: table.tableName,
+        ALERT_TOPIC_ARN: topic.topicArn,
+        INSIGHTS_TOKEN_PARAM: tokenParam,
+        ALLOWED_ORIGINS: "https://uniqueideas.in,http://localhost:3100",
+        IP_SALT: process.env.IP_SALT ?? "idf-default-salt-change-me",
+      },
+      bundling: { minify: true, sourceMap: false, externalModules: ["@aws-sdk/*"] },
+    });
+    table.grantReadWriteData(demandFn);
+    topic.grantPublish(demandFn);
+    demandFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["ssm:GetParameter"],
+        resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${tokenParam}`],
+      })
+    );
     topic.grantPublish(fn);
     fn.addToRolePolicy(
       new iam.PolicyStatement({
@@ -63,8 +90,8 @@ export class InterestStack extends cdk.Stack {
       apiName: "ideafactory-interest",
       corsPreflight: {
         allowOrigins: ["https://uniqueideas.in", "http://localhost:3100"],
-        allowMethods: [apigw.CorsHttpMethod.POST, apigw.CorsHttpMethod.OPTIONS],
-        allowHeaders: ["Content-Type"],
+        allowMethods: [apigw.CorsHttpMethod.GET, apigw.CorsHttpMethod.POST, apigw.CorsHttpMethod.OPTIONS],
+        allowHeaders: ["Content-Type", "Authorization"],
         maxAge: cdk.Duration.hours(1),
       },
       createDefaultStage: true,
@@ -73,6 +100,11 @@ export class InterestStack extends cdk.Stack {
     for (const route of ["/interest", "/suggest"]) {
       api.addRoutes({ path: route, methods: [apigw.HttpMethod.POST], integration });
     }
+    const demand = new integrations.HttpLambdaIntegration("DemandIntegration", demandFn);
+    for (const route of ["/event", "/partner"]) {
+      api.addRoutes({ path: route, methods: [apigw.HttpMethod.POST], integration: demand });
+    }
+    api.addRoutes({ path: "/insights", methods: [apigw.HttpMethod.GET], integration: demand });
 
     new cdk.CfnOutput(this, "InterestApiUrl", { value: api.apiEndpoint });
     new cdk.CfnOutput(this, "InterestTableName", { value: table.tableName });

@@ -1,42 +1,37 @@
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { GiftGrid } from '@/components/GiftCard';
 import { gifts, searchGifts, voteKey } from '@/lib/catalogue';
 import { events, people, styles } from '@/lib/occasions';
 import { brandConfig } from '@/data/products';
+import { useUrlState } from '@/lib/useUrlState';
+import { trackSearch } from '@/lib/intent';
 import { useStore } from '@/lib/store';
 
 const empty = { q: '', for: '', occasion: '', show: '', brand: '', sort: '' };
 type Filters = typeof empty;
 
+const parseFilters = (q: Record<string, string | string[] | undefined>): Filters =>
+  Object.fromEntries(Object.keys(empty).map((k) => [k, typeof q[k] === 'string' ? q[k] : ''])) as unknown as Filters;
+const filterQuery = (f: Filters) => Object.fromEntries(Object.entries(f).filter(([, v]) => v)) as Record<string, string>;
+
 /** Filterable list. Filters live in the URL so a filtered view can be shared or bookmarked. */
 export default function Catalogue({ only }: { only?: 'idea' }) {
-  const router = useRouter();
   const { counts } = useStore();
-  const [f, setF] = useState<Filters>(empty);
+  const [f, setF] = useUrlState<Filters>(empty, parseFilters, filterQuery);
 
-  useEffect(() => {
-    if (!router.isReady) return;
-    const next = { ...empty };
-    for (const k of Object.keys(empty) as (keyof Filters)[]) {
-      const v = router.query[k];
-      if (typeof v === 'string') next[k] = v;
-    }
-    setF(next);
-  }, [router.isReady, router.query]);
-
-  function update(patch: Partial<Filters>) {
-    const next = { ...f, ...patch };
-    setF(next);
-    const query = Object.fromEntries(Object.entries(next).filter(([, v]) => v));
-    router.replace({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false });
-  }
+  const update = (patch: Partial<Filters>) => setF({ ...f, ...patch });
 
   const votes = (slug: string) => counts[voteKey(slug)] ?? 0;
   const show = only ?? f.show;
   let list = searchGifts(f.q).filter((g) =>
     (!show || g.kind === show) && (!f.for || g.occasions.includes(f.for)) &&
     (!f.occasion || g.occasions.includes(f.occasion)) && (!f.brand || g.brand === f.brand));
+  const found = searchGifts(f.q).length;
+  useEffect(() => {
+    const t = setTimeout(() => trackSearch(f.q, found), 2000);
+    return () => clearTimeout(t);
+  }, [f.q, found]);
   const sort = f.sort || (only ? 'votes' : '');
   if (sort === 'votes') list = [...list].sort((a, b) => votes(b.slug) - votes(a.slug));
   if (sort === 'name') list = [...list].sort((a, b) => a.name.replace(/^The /, '').localeCompare(b.name.replace(/^The /, '')));
@@ -71,7 +66,7 @@ export default function Catalogue({ only }: { only?: 'idea' }) {
       {list.length ? <GiftGrid gifts={list} heading="h2" /> : (
         <div className="rounded-art bg-wash p-8 sm:p-10">
           <p className="text-xl font-bold">No gifts match those filters</p>
-          <p className="mt-1 text-ink-soft">Remove a filter, or try a broader word such as &ldquo;photo&rdquo; or &ldquo;voice&rdquo;.</p>
+          <p className="mt-1 text-ink-soft">Remove a filter, or <Link href="/find/" className="link">describe the person instead</Link> and we&apos;ll search other shops too.</p>
           <button type="button" onClick={() => update(empty)} className="btn btn-ink mt-5">Show all {only ? gifts.filter((g) => g.kind === only).length : gifts.length}</button>
         </div>
       )}
