@@ -29,7 +29,7 @@ export default function ProductPage({ slug }: { slug: string }) {
       <div className="wrap pt-6">
         <Breadcrumbs trail={trail} />
         <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className="aspect-square self-start overflow-hidden rounded-art"><GiftPicture gift={gift} eager /></div>
+          <div className="self-start overflow-hidden rounded-art" style={{ aspectRatio: p.imageRatio }}><GiftPicture gift={gift} eager /></div>
           <div>
             <h1 className="text-4xl sm:text-5xl">{p.title}</h1>
             <p className="mt-3 text-xl text-ink-soft">{p.tagline}</p>

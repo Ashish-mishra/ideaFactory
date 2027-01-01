@@ -6,6 +6,8 @@ export interface Product {
   tagline: string;
   description: string;
   image: string;
+  /** Width / height of the photo, so the product page shows it uncropped. */
+  imageRatio: string;
   price: string;
   originalPrice?: string;
   categories: string[];
@@ -26,6 +28,7 @@ export const products: Product[] = [
     description:
       'A personalized magnetic keepsake with a built-in speaker that plays your chosen song. Add your photo, a heartfelt message, and a Spotify QR code so anyone can scan and stream the memory.',
     image: '/images/musical-fridge-magnet.webp',
+    imageRatio: '1 / 1',
     price: '₹899',
     originalPrice: '₹1,199',
     categories: ['personalized', 'trending', 'under-1000'],
@@ -49,6 +52,7 @@ export const products: Product[] = [
     description:
       'Place a 3D figurine on the magical cube and watch Panchatantra tales come alive with rich audio and LED animations. No screens, no Wi-Fi — just pure storytelling magic for ages 3–8.',
     image: '/images/boxtales-kids.webp',
+    imageRatio: '1200 / 600',
     price: '₹3,499',
     originalPrice: '₹4,999',
     categories: ['for-kids', 'premium', 'pre-order'],
