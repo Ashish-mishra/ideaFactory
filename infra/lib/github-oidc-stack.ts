@@ -46,6 +46,7 @@ export class GitHubOidcStack extends cdk.Stack {
         resources: [
           `arn:aws:cloudformation:${this.region}:${this.account}:stack/IdfPortalStack/*`,
           `arn:aws:cloudformation:${this.region}:${this.account}:stack/IdfVotesStack/*`,
+          `arn:aws:cloudformation:${this.region}:${this.account}:stack/IdfInterestStack/*`,
         ],
       })
     );

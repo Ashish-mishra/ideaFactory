@@ -1,0 +1,59 @@
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import Icon from '@/components/Icon';
+import GiftPicture from '@/components/GiftPicture';
+import { searchGifts } from '@/lib/catalogue';
+import { occasionTags } from '@/lib/occasions';
+
+export default function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [q, setQ] = useState('');
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) { setQ(''); d.showModal(); }
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  const typed = q.trim().toLowerCase();
+  const found = typed ? searchGifts(q).slice(0, 5) : [];
+  const guides = typed ? occasionTags.filter((t) => `${t.label} ${t.phrase}`.toLowerCase().includes(typed)).slice(0, 4) : occasionTags.slice(4, 14);
+
+  return (
+    <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} aria-label="Search gifts"
+      className="mx-auto mt-[8vh] w-[min(40rem,calc(100vw-2rem))] max-w-none rounded-art bg-white p-0 text-ink">
+      {open && (
+        <div className="max-h-[80vh] overflow-y-auto p-5">
+          <form onSubmit={(e) => { e.preventDefault(); onClose(); router.push(`/gifts/${typed ? `?q=${encodeURIComponent(q.trim())}` : ''}`); }} className="flex gap-2">
+            <input autoFocus type="search" aria-label="Search gifts" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search gifts, people or occasions" className="field text-lg" />
+            <button type="button" onClick={onClose} aria-label="Close search" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-wash"><Icon name="close" /></button>
+          </form>
+          {found.length > 0 && (
+            <ul className="mt-4">
+              {found.map((g) => (
+                <li key={g.id}>
+                  <Link href={g.href} onClick={onClose} className="flex items-center gap-4 rounded-xl p-2 hover:bg-wash">
+                    <span className="h-14 w-18 shrink-0 overflow-hidden rounded-lg"><GiftPicture gift={g} /></span>
+                    <span className="min-w-0"><span className="block font-semibold">{g.name}</span><span className="block truncate text-sm text-ink-soft">{g.price ?? 'Concept'}: {g.tagline}</span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {typed && !found.length && <p className="mt-5 text-ink-soft">No gifts match &ldquo;{q.trim()}&rdquo;. Try a person, an occasion, or a word like &ldquo;photo&rdquo;.</p>}
+          {guides.length > 0 && (
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="font-semibold">Gift guides</p>
+              <ul className="mt-2 flex flex-wrap gap-x-5">
+                {guides.map((t) => <li key={t.slug}><Link href={`/${t.slug}/`} onClick={onClose} className="link inline-block py-1.5">{t.label}</Link></li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </dialog>
+  );
+}

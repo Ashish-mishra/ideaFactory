@@ -1,146 +1,81 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette */
-  --color-cream:        #fafaf8;
-  --color-cream-dark:   #f2efe8;
-  --color-ink:          #1a1710;
-  --color-ink-muted:    #5a5648;
-  --color-ink-faint:    #a09880;
-  --color-border:       #e8e2d6;
-  --color-surface:      #ffffff;
+  /* Gift-wrap palette: white paper, aubergine ink, marigold, rani pink */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #ffffff;
+  --color-wash: #f6f0f9;
+  --color-line: #e3d8ea;
+  --color-ink: #2b1036;
+  --color-ink-soft: #664f70;
+  --color-rani: #d3125f;
+  --color-rani-deep: #a90b4a;
+  --color-marigold: #ffb81c;
+  --color-marigold-soft: #ffe29a;
+  --color-leaf: #0c6b4f;
 
-  /* Brand — CreateMyGift */
-  --color-cmg:          #f2b90d;
-  --color-cmg-dark:     #c9960a;
-  --color-cmg-bg:       #fffbeb;
-  --color-cmg-text:     #78520a;
-
-  /* Brand — BoxTales */
-  --color-bt:           #e8622a;
-  --color-bt-dark:      #c44d1c;
-  --color-bt-bg:        #fff5f0;
-  --color-bt-text:      #7a2e0e;
-
-  /* Font */
-  --font-family-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-
-  /* Shadows */
-  --shadow-card:  0 1px 3px rgba(0,0,0,0.04), 0 6px 24px rgba(0,0,0,0.06);
-  --shadow-lift:  0 4px 8px rgba(0,0,0,0.05), 0 20px 56px rgba(0,0,0,0.12);
+  --font-sans: "Anek Latin Variable", "Anek Latin", system-ui, sans-serif;
+  --radius-art: 1.25rem;
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { background: var(--color-paper); color: var(--color-ink); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-stretch: 118%; font-weight: 700; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-rani); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--color-marigold); }
 }
 
-body {
-  background-color: var(--color-cream);
-  color: var(--color-ink);
-  font-family: var(--font-family-sans);
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 40rem) { .wrap { padding-inline: 2rem; } }
+
+  .h-page { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+  .h-section { font-size: clamp(1.75rem, 3.4vw, 2.625rem); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.875rem; padding: .55rem 1.35rem; border-radius: 999px; font-weight: 650; line-height: 1.2; text-align: center; transition: background-color .15s, color .15s; }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn-rani { background: var(--color-rani); color: #fff; }
+  .btn-rani:hover { background: var(--color-rani-deep); }
+  .btn-ink { background: var(--color-ink); color: #fff; }
+  .btn-ink:hover { background: #47205a; }
+  .btn-line { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+  .btn-line:hover { background: var(--color-ink); color: #fff; }
+  .link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+  .link:hover { color: var(--color-rani); }
+
+  .field { width: 100%; min-height: 2.875rem; padding: .5rem .9rem; border-radius: .625rem; background: #fff; border: 1.5px solid #a48fb0; font: inherit; color: var(--color-ink); }
+  .field::placeholder { color: #7d6788; }
+
+  /* Gift tag: notched on the left with a punched hole. Used for prices and the finder blanks. */
+  .tag { --hole: #fff; display: inline-flex; align-items: center; background: var(--color-ink); color: #fff; font-weight: 650; line-height: 1.2; padding: .4em .85em .36em 1.75em;
+    clip-path: polygon(.75em 0, 100% 0, 100% 100%, .75em 100%, 0 72%, 0 28%); }
+  .tag { background-image: radial-gradient(circle at .95em 50%, var(--hole) .2em, transparent .23em); }
+
+  .blank { position: relative; display: inline-block; max-width: 100%; vertical-align: baseline; }
+  .blank select { appearance: none; max-width: 100%; field-sizing: content; text-overflow: ellipsis; font: inherit; font-stretch: inherit; letter-spacing: inherit; line-height: 1.1; color: var(--color-rani);
+    padding: .16em 1.35em .1em 1.1em; background-color: #fff; border: 0;
+    background-image: radial-gradient(circle at .52em 50%, var(--color-marigold) .11em, transparent .125em);
+    clip-path: polygon(.42em 0, 100% 0, 100% 100%, .42em 100%, 0 72%, 0 28%); }
+  .blank select:hover { background-color: #fff3d6; }
+  .blank select:focus-visible { outline: none; background-color: var(--color-ink); color: #fff; }
+  .blank option { color: var(--color-ink); background: #fff; font-size: 1rem; }
+  .blank svg { position: absolute; right: .42em; top: 50%; width: .55em; translate: 0 -50%; pointer-events: none; color: var(--color-rani); }
+  .blank:has(:focus-visible) svg { color: #fff; }
+
+  .prose-plain { max-width: 42rem; }
+  .prose-plain h2 { font-size: 1.5rem; margin: 2.5rem 0 .75rem; }
+  .prose-plain p, .prose-plain li { margin-bottom: .85rem; color: var(--color-ink-soft); }
+  .prose-plain ul { list-style: disc; padding-left: 1.25rem; }
+  .prose-plain a { color: var(--color-ink); text-decoration: underline; text-underline-offset: .2em; }
 }
 
-/* Grain texture overlay */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-  opacity: 0.4;
-}
+dialog::backdrop { background: rgb(43 16 54 / .55); }
 
-/* ── Split hero ── */
-.split-hero {
-  display: flex;
-  height: calc(100vh - 65px);
-  overflow: hidden;
-}
-
-.split-panel {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  transition: flex 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  text-decoration: none;
-}
-
-.split-hero:has(.split-panel:hover) .split-panel {
-  flex: 0.65;
-}
-
-.split-hero .split-panel:hover {
-  flex: 1.7;
-}
-
-.split-panel-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.split-panel:hover .split-panel-img {
-  transform: scale(1.06);
-}
-
-.split-panel-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0,0,0,0.80) 0%,
-    rgba(0,0,0,0.30) 50%,
-    rgba(0,0,0,0.10) 100%
-  );
-  transition: opacity 0.4s ease;
-}
-
-.split-panel:hover .split-panel-overlay {
-  opacity: 0.85;
-}
-
-.split-panel-content {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 2.5rem;
-  color: white;
-}
-
-.split-panel-divider {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(255,255,255,0.15);
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* ── Product detail cards ── */
-.product-card {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.product-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
-}
-
-.product-card-img {
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.product-card:hover .product-card-img {
-  transform: scale(1.05);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

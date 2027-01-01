@@ -9,6 +9,10 @@ export interface Product {
   price: string;
   originalPrice?: string;
   categories: string[];
+  /** Occasion page slugs this product genuinely suits. */
+  occasions: string[];
+  /** Short facts for the product page. Only list what the shop page confirms. */
+  facts: { label: string; value: string }[];
   brand: Brand;
   url: string;
   badge?: string;
@@ -25,6 +29,13 @@ export const products: Product[] = [
     price: '₹899',
     originalPrice: '₹1,199',
     categories: ['personalized', 'trending', 'under-1000'],
+    occasions: ['unique-gifts-for-him', 'unique-gifts-for-her', 'unique-gifts-for-wife', 'unique-gifts-for-girlfriend', 'unique-gifts-for-parents', 'unique-gifts-for-grandparents', 'unique-gifts-for-teacher', 'unique-gifts-for-birthday', 'unique-anniversary-gifts', 'unique-wedding-gifts', 'unique-diwali-gifts', 'unique-rakhi-gifts', 'personalized-gifts'],
+    facts: [
+      { label: 'You add', value: 'A photo, a song and a short message' },
+      { label: 'Plays from', value: 'A built-in speaker' },
+      { label: 'Also includes', value: 'A Spotify QR code anyone can scan' },
+      { label: 'Goes on', value: 'The fridge, or any magnetic surface' },
+    ],
     brand: 'createmygift',
     url: 'https://createmygift.in/musical-photo-fridge-magnet/',
     badge: 'Bestseller',
@@ -39,28 +50,27 @@ export const products: Product[] = [
     price: '₹3,499',
     originalPrice: '₹4,999',
     categories: ['for-kids', 'premium', 'pre-order'],
+    occasions: ['unique-gifts-for-kids', 'unique-gifts-for-birthday', 'unique-diwali-gifts', 'unique-rakhi-gifts'],
+    facts: [
+      { label: 'Ages', value: '3 to 8' },
+      { label: 'Stories', value: 'Panchatantra tales' },
+      { label: 'How it starts', value: 'Place a 3D figurine on the cube' },
+      { label: 'Needs', value: 'No screen and no Wi-Fi' },
+    ],
     brand: 'boxtales',
     url: 'https://boxtales.in/products/kids',
     badge: 'Pre-Order',
   },
 ];
 
-export const categories = [
-  { id: 'all', label: 'All Ideas' },
-  { id: 'trending', label: 'Trending' },
-  { id: 'for-kids', label: 'For Kids' },
-  { id: 'personalized', label: 'Personalized' },
-  { id: 'premium', label: 'Premium' },
-  { id: 'under-1000', label: 'Under ₹1,000' },
-];
-
-export const brandConfig: Record<Brand, { label: string; color: string; bg: string; textColor: string; siteUrl: string }> = {
+export const brandConfig: Record<Brand, { label: string; color: string; bg: string; textColor: string; siteUrl: string; about: string }> = {
   createmygift: {
     label: 'CreateMyGift',
     color: '#f2b90d',
     bg: '#fffbeb',
     textColor: '#78520a',
     siteUrl: 'https://createmygift.in',
+    about: 'Personalised keepsakes, designed and shipped from Greater Noida.',
   },
   boxtales: {
     label: 'BoxTales',
@@ -68,5 +78,6 @@ export const brandConfig: Record<Brand, { label: string; color: string; bg: stri
     bg: '#fff5f0',
     textColor: '#7a2e0e',
     siteUrl: 'https://boxtales.in',
+    about: 'Screen-free story boxes and gifts you can hear.',
   },
 };

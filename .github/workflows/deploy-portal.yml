@@ -52,6 +52,12 @@ jobs:
             --stack-name IdfVotesStack \
             --query "Stacks[0].Outputs[?OutputKey=='VotesApiUrl'].OutputValue" \
             --output text)
+          # Optional: without it the notify-me and suggestion forms stay hidden.
+          INTEREST=$(aws cloudformation describe-stacks \
+            --stack-name IdfInterestStack \
+            --query "Stacks[0].Outputs[?OutputKey=='InterestApiUrl'].OutputValue" \
+            --output text) || { INTEREST=""; echo "::warning::IdfInterestStack output not readable; notify-me and suggestion forms will be hidden"; }
+          echo "interest=$INTEREST" >> "$GITHUB_OUTPUT"
           echo "bucket=$BUCKET" >> "$GITHUB_OUTPUT"
           echo "dist=$DIST_ID" >> "$GITHUB_OUTPUT"
           echo "votes=$VOTES" >> "$GITHUB_OUTPUT"
@@ -64,6 +70,8 @@ jobs:
         working-directory: portal
         env:
           NEXT_PUBLIC_VOTES_API: ${{ steps.outputs.outputs.votes }}
+          NEXT_PUBLIC_INTEREST_API: ${{ steps.outputs.outputs.interest }}
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.WHATSAPP_NUMBER }}
         run: |
           rm -rf out/ .next/
           unset BASE_PATH
@@ -80,6 +88,8 @@ jobs:
         working-directory: portal
         env:
           NEXT_PUBLIC_VOTES_API: ${{ steps.outputs.outputs.votes }}
+          NEXT_PUBLIC_INTEREST_API: ${{ steps.outputs.outputs.interest }}
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.WHATSAPP_NUMBER }}
           BASE_PATH: /startups
         run: |
           rm -rf out/ .next/

@@ -1,0 +1,20 @@
+import React from 'react';
+import TextPage from '@/components/TextPage';
+
+export default function TermsPage() {
+  return (
+    <TextPage title="Terms" heading="Terms" path="/terms/" description="The terms for using UniqueIdeas.in: orders, concepts, voting and suggestions.">
+      <div className="prose-plain">
+        <p>Last updated 1 January 2027.</p>
+        <h2>Orders</h2>
+        <p>We don&apos;t take orders or payments on this site. Buying happens on CreateMyGift or BoxTales, under that shop&apos;s terms, delivery and returns policies. Prices here can lag behind the shop. The price on the shop page is the one that counts.</p>
+        <h2>Concepts</h2>
+        <p>Concepts are ideas, not offers for sale. We may change one, or never make it. A vote or a notification request doesn&apos;t reserve anything and doesn&apos;t oblige you to buy.</p>
+        <h2>Voting</h2>
+        <p>One vote per concept per person, please. We may remove votes that look automated.</p>
+        <h2>Suggestions</h2>
+        <p>If you send us a gift idea, you agree that we may make and sell something based on it without payment. Don&apos;t send anything you want to keep confidential.</p>
+      </div>
+    </TextPage>
+  );
+}

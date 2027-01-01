@@ -1,9 +1,9 @@
 import React from 'react';
 
-const INK = '#1a1710';
-const CREAM = '#f2efe8';
-const ORANGE = '#e8622a';
-const GOLD = '#f2b90d';
+const INK = '#2b1036';
+const CREAM = '#f6f0f9';
+const ORANGE = '#d3125f';
+const GOLD = '#ffb81c';
 const WOOD = '#b98b5e';
 
 function Arcs({ x, y, color = ORANGE }: { x: number; y: number; color?: string }) {
@@ -21,8 +21,8 @@ const art: Record<string, React.ReactNode> = {
     <g>
       <rect x="230" y="90" width="340" height="260" rx="14" fill={WOOD} />
       <rect x="254" y="114" width="292" height="212" rx="6" fill="#fff" />
-      <circle cx="400" cy="195" r="32" fill="#e8e2d6" />
-      <rect x="360" y="235" width="80" height="60" rx="30" fill="#e8e2d6" />
+      <circle cx="400" cy="195" r="32" fill="#e3d8ea" />
+      <rect x="360" y="235" width="80" height="60" rx="30" fill="#e3d8ea" />
       {[290, 345, 400, 455, 510].map((x, i) => (
         <circle key={x} cx={x} cy="372" r="14" fill={[ORANGE, GOLD, ORANGE, GOLD, ORANGE][i]} />
       ))}
@@ -36,7 +36,7 @@ const art: Record<string, React.ReactNode> = {
       <g transform="rotate(-8 400 170)">
         <rect x="340" y="95" width="120" height="150" rx="10" fill="#fff" stroke={INK} strokeWidth="3" />
         <path d="M400 130 q22 28 0 56 q-22 -28 0 -56z" fill={ORANGE} />
-        <rect x="360" y="195" width="80" height="8" rx="4" fill="#e8e2d6" />
+        <rect x="360" y="195" width="80" height="8" rx="4" fill="#e3d8ea" />
       </g>
       <circle cx="400" cy="300" r="22" fill="#9a6f46" />
       <Arcs x={600} y={290} />
@@ -91,16 +91,16 @@ const art: Record<string, React.ReactNode> = {
     <g>
       <rect x="220" y="110" width="360" height="240" rx="16" fill="#fff" stroke={INK} strokeWidth="3" />
       <path d="M250 240 h70 l16 -60 l24 120 l22 -90 l14 30 h50 l16 -50 l24 100 l16 -50 h70" fill="none" stroke={ORANGE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="320" y="305" width="160" height="10" rx="5" fill="#e8e2d6" />
-      <rect x="350" y="325" width="100" height="8" rx="4" fill="#e8e2d6" />
+      <rect x="320" y="305" width="160" height="10" rx="5" fill="#e3d8ea" />
+      <rect x="350" y="325" width="100" height="8" rx="4" fill="#e3d8ea" />
     </g>
   ),
   'vinyl-photo-magnet-speaker': (
     <g>
       <rect x="260" y="100" width="280" height="280" rx="24" fill={INK} />
-      <circle cx="400" cy="240" r="108" fill="#2c281f" />
+      <circle cx="400" cy="240" r="108" fill="#43204f" />
       {[100, 84, 68, 52].map((r) => (
-        <circle key={r} cx="400" cy="240" r={r} fill="none" stroke="#4a4436" strokeWidth="2" />
+        <circle key={r} cx="400" cy="240" r={r} fill="none" stroke="#6b4678" strokeWidth="2" />
       ))}
       <circle cx="400" cy="240" r="34" fill={ORANGE} />
       <circle cx="400" cy="240" r="6" fill={CREAM} />
@@ -115,9 +115,9 @@ const art: Record<string, React.ReactNode> = {
           <stop offset="100%" stopColor="#ff9a3c" />
         </radialGradient>
       </defs>
-      <rect x="210" y="80" width="380" height="290" rx="12" fill="#3a2f22" />
+      <rect x="210" y="80" width="380" height="290" rx="12" fill="#43204f" />
       <rect x="232" y="102" width="336" height="246" rx="4" fill="url(#glow)" />
-      <path d="M232 300 L330 190 L400 260 L470 170 L568 300 V348 H232 Z" fill="#3a2f22" opacity=".8" />
+      <path d="M232 300 L330 190 L400 260 L470 170 L568 300 V348 H232 Z" fill="#43204f" opacity=".8" />
       <circle cx="470" cy="150" r="24" fill="#fff" opacity=".9" />
     </g>
   ),
@@ -136,7 +136,7 @@ const art: Record<string, React.ReactNode> = {
   'levitating-display-piece': (
     <g>
       <ellipse cx="400" cy="330" rx="130" ry="26" fill={INK} />
-      <ellipse cx="400" cy="318" rx="90" ry="12" fill="#2c281f" />
+      <ellipse cx="400" cy="318" rx="90" ry="12" fill="#43204f" />
       <path d="M340 250 q10 -42 60 -44 q50 2 66 44 z" fill={ORANGE} />
       <rect x="320" y="250" width="160" height="26" rx="12" fill={ORANGE} />
       <circle cx="355" cy="278" r="14" fill={INK} />
@@ -182,16 +182,16 @@ const art: Record<string, React.ReactNode> = {
   'pixel-art-desk-clock': (
     <g>
       <rect x="190" y="130" width="420" height="220" rx="18" fill={INK} />
-      <rect x="214" y="154" width="372" height="172" rx="8" fill="#0e0c08" />
+      <rect x="214" y="154" width="372" height="172" rx="8" fill="#1d0a26" />
       {Array.from({ length: 8 }).map((_, r) =>
         Array.from({ length: 20 }).map((_, c) => (
-          <circle key={`${r}-${c}`} cx={230 + c * 17.6} cy={170 + r * 18} r="5" fill="#1d1a12" />
+          <circle key={`${r}-${c}`} cx={230 + c * 17.6} cy={170 + r * 18} r="5" fill="#3a2145" />
         ))
       )}
       {[[3,3],[3,4],[4,3],[4,4],[5,3],[5,4],[3,6],[4,6],[5,6],[3,7],[5,7],[3,9],[3,10],[4,9],[4,10],[5,9],[5,10],[3,12],[4,12],[5,12],[3,13],[5,13]].map(([r, c], i) => (
         <circle key={i} cx={230 + (c + 2) * 17.6} cy={170 + r * 18} r="6.5" fill={i % 3 === 0 ? ORANGE : GOLD} />
       ))}
-      <rect x="360" y="352" width="80" height="12" rx="6" fill="#2c281f" />
+      <rect x="360" y="352" width="80" height="12" rx="6" fill="#43204f" />
     </g>
   ),
   'mini-desk-weather-station': (
@@ -209,7 +209,7 @@ const art: Record<string, React.ReactNode> = {
   'led-pixel-sand-clock': (
     <g>
       <rect x="270" y="80" width="260" height="300" rx="22" fill={INK} />
-      <rect x="292" y="102" width="216" height="256" rx="8" fill="#0e0c08" />
+      <rect x="292" y="102" width="216" height="256" rx="8" fill="#1d0a26" />
       {Array.from({ length: 14 }).map((_, r) =>
         Array.from({ length: 12 }).map((_, c) => {
           const lit = r >= 9 + Math.abs(c - 5.5) * 0.35 || (r < 3 && c >= 4 && c <= 7 && r + Math.abs(c - 5.5) * 0.4 < 3.2);
@@ -220,7 +220,7 @@ const art: Record<string, React.ReactNode> = {
               cx={306 + c * 17.4}
               cy={116 + r * 17.4}
               r="5.6"
-              fill={lit || fall ? (r < 6 ? GOLD : ORANGE) : '#1d1a12'}
+              fill={lit || fall ? (r < 6 ? GOLD : ORANGE) : '#3a2145'}
               opacity={lit || fall ? 1 : 0.9}
             />
           );
@@ -230,19 +230,22 @@ const art: Record<string, React.ReactNode> = {
   ),
 };
 
-export default function IdeaArt({ slug, name }: { slug: string; name: string }) {
+/** Wrapping-paper backgrounds, assigned in catalogue order so neighbours differ. */
+const papers = ['#ffd9e6', '#ffe29a', '#d9ecff', '#e5dbf7', '#cdeedd'];
+const order = Object.keys(art);
+
+export const paperFor = (slug: string) => papers[Math.max(0, order.indexOf(slug)) % papers.length];
+
+export default function IdeaArt({ slug, name, className = '' }: { slug: string; name: string; className?: string }) {
   return (
-    <figure className="m-0 mb-5">
-      <svg
-        viewBox="0 0 800 460"
-        role="img"
-        aria-label={`Concept illustration: ${name}`}
-        className="w-full h-auto rounded-xl"
-        style={{ background: CREAM }}
-      >
-        {art[slug] ?? null}
-      </svg>
-      <figcaption className="mt-2 text-[11px] text-[#a09880]">Concept illustration, not a photo of the finished product</figcaption>
-    </figure>
+    <svg
+      viewBox="100 0 600 461"
+      role="img"
+      aria-label={`Concept illustration of ${name}`}
+      className={`block h-full w-full ${className}`}
+      style={{ background: paperFor(slug) }}
+    >
+      {art[slug] ?? null}
+    </svg>
   );
 }

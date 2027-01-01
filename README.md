@@ -1,100 +1,63 @@
-# ideaFactory
+# ideaFactory (UniqueIdeas.in)
 
-One India-viable startup idea, generated daily. Scored by a 100-point rubric. Ranked by your upvotes.
+A gift discovery site for India. It sells the gifts we make today through CreateMyGift and BoxTales, and publishes concepts that visitors vote on so we know what to make next.
 
-Each morning a Claude Code `/schedule` trigger scans fresh trend signals from Play Store, Product Hunt, Kickstarter, YC and a16z, drafts three candidate startups fit for a 1-5 person Indian team with ≤ ₹20 lakh capex, scores them, and publishes the winner (score ≥ 70) to this repo. A static Next.js portal on S3 + CloudFront renders them into an animated leaderboard, and a tiny API Gateway + Lambda + DynamoDB backend handles upvotes.
+## What's on the site
 
-## Repo layout
+| Page | Purpose |
+|---|---|
+| `/` | Gift finder, products on sale, most wanted concepts, gifting dates |
+| `/gifts/` | Everything, with search and filters kept in the URL |
+| `/gifts/<id>/` | A product on sale, linking to the shop that sells it |
+| `/ideas/`, `/ideas/<slug>/` | Concepts: vote, get notified on WhatsApp, share |
+| `/<occasion>/` | 16 editorial gift guides |
+| `/occasions/` | Gifting dates and a calendar reminder download |
+| `/saved/` | Saved gifts and shareable wishlists (`?list=`) |
+| `/about/`, `/help/`, `/privacy/`, `/terms/` | Information pages |
 
-```
-ideaFactory/
-├── ideas/                    # Daily-generated markdown, one idea per file
-├── generator/                # The brain
-│   ├── RUBRIC.md             # 100-point scoring framework + thresholds
-│   ├── IDEA_SCHEMA.md        # Frontmatter + body contract for every idea
-│   └── TRIGGER_PROMPT.md     # Paste into `/schedule` to create the daily cron
-├── portal/                   # Next.js 15 static export — UI + leaderboard
-│   ├── app/                  # App Router pages
-│   ├── components/           # Leaderboard, IdeaRow, VoteButton, ScoreBadge
-│   ├── lib/                  # Idea parsing, API client, fingerprint
-│   └── scripts/
-│       └── validate-ideas.mjs   # Fails CI if any idea breaks the schema
-├── infra/                    # AWS CDK (TypeScript, region ap-south-1)
-│   ├── bin/app.ts
-│   ├── lib/portal-stack.ts   # S3 + CloudFront with OAC
-│   ├── lib/votes-stack.ts    # DynamoDB + Lambda + HTTP API
-│   └── lambda/votes/index.ts
-├── scripts/
-│   └── deploy-portal.sh      # Build + s3 sync + CloudFront invalidation
-├── docs/
-│   └── SCHEDULE_SETUP.md     # How to wire the daily trigger
-└── .github/workflows/
-    └── deploy-portal.yml     # Auto-deploys portal on push to main
-```
+## Where to edit
 
-## Quickstart
+| To change | Edit |
+|---|---|
+| Products, prices, product facts | `portal/data/products.ts` |
+| Concepts | `portal/data/ideas.ts`, with an illustration in `portal/components/IdeaArt.tsx` |
+| Gift guide text | `portal/lib/occasionPages.ts` |
+| Guide names in menus, festival dates | `portal/lib/occasions.ts` (add each new year's dates by hand) |
+| Help answers | `portal/lib/help.ts` |
+| Colours and type | `portal/styles/globals.css` |
 
-Prereqs: Node 22, AWS CLI configured with profile `giftshop` in `ap-south-1`, Claude Code CLI installed.
+The sitemap is generated on every build. Bump `CATALOGUE_UPDATED` in `portal/scripts/generate-sitemap.ts` when products or concepts change.
+
+## Run it
 
 ```bash
-# 1. Install
-cd infra && npm install && cd ..
-cd portal && npm install && cd ..
-
-# 2. Validate seed ideas
-cd portal && npm run validate && cd ..
-
-# 3. Run portal locally
-cd portal && npm run dev
-#  → http://localhost:3000  (voting disabled until API URL is set)
-
-# 4. Deploy AWS infra (one-time)
-cd infra
-npm run bootstrap
-npm run deploy:votes       # Get the API URL from CloudFormation outputs
-npm run deploy:portal
-cd ..
-
-# 5. Deploy the portal
-./scripts/deploy-portal.sh
-#  → Open the CloudFront domain printed by IdfPortalStack
-
-# 6. Set up the daily /schedule trigger
-#    See docs/SCHEDULE_SETUP.md
+cd portal && npm install && npm run dev    # http://localhost:3000
+npm run typecheck && npm run build         # static export in portal/out
 ```
 
-## How scoring works
+| Build variable | Effect |
+|---|---|
+| `NEXT_PUBLIC_INTEREST_API` | `InterestApiUrl` output of `IdfInterestStack`. The notify-me and suggest-a-gift forms are hidden without it |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Optional public support number, e.g. `91XXXXXXXXXX`. Shows a WhatsApp button on the help page |
+| `NEXT_PUBLIC_VOTES_API` | Optional override for the votes API |
 
-Every candidate idea is graded on seven weighted dimensions:
+The deploy workflow and scripts read both API URLs from CloudFormation. For the support number in CI, set a repository variable named `WHATSAPP_NUMBER`.
 
-| Dimension                 | Weight |
-|---------------------------|-------:|
-| Market size (India TAM)   |     20 |
-| Capital efficiency        |     15 |
-| Team feasibility (1-5)    |     10 |
-| Trend momentum (China/US) |     15 |
-| Moat & defensibility      |     15 |
-| Unit economics            |     15 |
-| Time-to-MVP               |     10 |
+## Infrastructure
 
-Publication requires: total ≥ **70**, no single dimension = 0, at least one cited source observed within the last 90 days. Full rubric + calibration examples in [`generator/RUBRIC.md`](generator/RUBRIC.md).
+AWS CDK in `infra/`, region `ap-south-1`: S3 and CloudFront (`IdfPortalStack`), votes (`IdfVotesStack`), notify-me and suggestions (`IdfInterestStack`), and the GitHub deploy role (`IdfGitHubOidcStack`).
 
-## Voting
+```bash
+cd infra && npm install
+ALERT_EMAIL=you@example.com IP_SALT=... npx cdk deploy IdfInterestStack IdfGitHubOidcStack --profile giftshop
+```
 
-Client stores a random UUID in `localStorage` as a fingerprint. Lambda hashes fingerprint + IP + slug into a single voter key, stored in DynamoDB. One vote per idea per device; toggling a vote is fine. Per-IP rate limit of 20 votes/minute. No CAPTCHA, no sign-in.
+Always pass `ALERT_EMAIL` and the same `IP_SALT` when deploying `IdfInterestStack`. Leaving out `ALERT_EMAIL` removes the email alert subscription.
 
-## Costs (steady state)
+Suggestions are stored in the `ideafactory-interest` table under `pk = SUGGESTION`.
 
-| Component                     | Monthly   |
-|-------------------------------|----------:|
-| S3 + CloudFront (≤10GB/mo)    | ~₹10-40   |
-| Lambda (1k votes/day)         | free tier |
-| DynamoDB (on-demand, 1k/day)  | ~₹20-60   |
-| Claude Code `/schedule` quota | included  |
-| **Total**                     | ≤ ₹200/mo |
+Pushes to `main` that touch `portal/**` deploy the site (`.github/workflows/deploy-portal.yml`).
 
-## Deploy pipeline
+## The original startup-idea generator
 
-Every push to `main` that touches `portal/**` or `ideas/**` triggers `.github/workflows/deploy-portal.yml` — it builds Next.js, `s3 sync`s to the portal bucket, and invalidates CloudFront. Auth via OIDC role (set `AWS_DEPLOY_ROLE_ARN` in repo secrets).
-
-See [`docs/SCHEDULE_SETUP.md`](docs/SCHEDULE_SETUP.md) for the daily trigger setup.
+`ideas/` and `generator/` belong to the project's first version, a daily scored startup idea. The site no longer uses them. Setup notes are in `docs/SCHEDULE_SETUP.md`.

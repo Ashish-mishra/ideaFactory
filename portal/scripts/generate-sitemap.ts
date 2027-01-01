@@ -7,10 +7,14 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { occasionPages } from '../lib/occasionPages';
+import { products } from '../data/products';
+import { ideas } from '../data/ideas';
 
 const BASE_URL = 'https://uniqueideas.in';
 // lastmod comes from each page's `updated` field, not the build date.
-const latestUpdate = occasionPages.map((p) => p.updated).sort().pop()!;
+// Bump when the shared pages or gift data change.
+const CATALOGUE_UPDATED = '2027-01-01';
+const latestUpdate = [CATALOGUE_UPDATED, ...occasionPages.map((p) => p.updated)].sort().pop()!;
 
 interface SitemapEntry {
   url: string;
@@ -34,6 +38,13 @@ const staticPages: SitemapEntry[] = [
     lastmod: p.updated,
     changefreq: highPrioritySlugs.has(p.slug) ? 'weekly' : 'monthly',
     priority: highPrioritySlugs.has(p.slug) ? '0.9' : '0.8',
+  })),
+  ...['/gifts/', '/ideas/', '/occasions/', ...products.map((p) => `/gifts/${p.id}/`)].map((url) => ({
+    url, lastmod: CATALOGUE_UPDATED, changefreq: 'weekly', priority: '0.9',
+  })),
+  ...ideas.map((i) => ({ url: `/ideas/${i.slug}/`, lastmod: CATALOGUE_UPDATED, changefreq: 'monthly', priority: '0.6' })),
+  ...['/about/', '/help/', '/privacy/', '/terms/'].map((url) => ({
+    url, lastmod: CATALOGUE_UPDATED, changefreq: 'yearly', priority: '0.3',
   })),
 ];
 

@@ -69,11 +69,10 @@ export class InterestStack extends cdk.Stack {
       },
       createDefaultStage: true,
     });
-    api.addRoutes({
-      path: "/interest",
-      methods: [apigw.HttpMethod.POST],
-      integration: new integrations.HttpLambdaIntegration("InterestIntegration", fn),
-    });
+    const integration = new integrations.HttpLambdaIntegration("InterestIntegration", fn);
+    for (const route of ["/interest", "/suggest"]) {
+      api.addRoutes({ path: route, methods: [apigw.HttpMethod.POST], integration });
+    }
 
     new cdk.CfnOutput(this, "InterestApiUrl", { value: api.apiEndpoint });
     new cdk.CfnOutput(this, "InterestTableName", { value: table.tableName });
