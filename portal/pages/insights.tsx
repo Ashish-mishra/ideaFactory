@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Seo from '@/components/Seo';
+import OwnerShops, { type ShopData } from '@/components/OwnerShops';
 import { giftIdeas } from '@/data/giftIdeas';
 import { merchantById } from '@/data/merchants';
 import { giftById } from '@/lib/catalogue';
@@ -13,13 +14,14 @@ interface Report {
   days: number;
   groups: Record<string, Rows>;
   suggestions: { idea: string; createdAt: string }[];
-  partners: { shop: string; website: string; email: string; sells: string; createdAt: string }[];
 }
 
 const person = (s: string) => tagBySlug(s)?.label ?? (s || 'Anyone');
 const occasion = (s: string) => tagBySlug(s)?.label ?? (s || 'Any occasion');
-const shop = (s: string) => merchantById(s)?.name ?? s;
-const item = (s: string) => giftIdeas.find((g) => g.id === s)?.name ?? giftById(`p:${s}`)?.name ?? s;
+/** Names of listed shops and their gifts, filled in once the shop data loads. */
+const listed: Record<string, string> = {};
+const shop = (s: string) => merchantById(s)?.name ?? listed[s] ?? s;
+const item = (s: string) => giftIdeas.find((g) => g.id === s)?.name ?? giftById(`p:${s}`)?.name ?? listed[s] ?? s;
 const brief = (k: string) => {
   const [who, when, budget, rush] = k.split('|');
   return [person(who), occasion(when), budgetLabel(budget) || 'any budget', rush && 'within a week'].filter(Boolean).join(', ');
@@ -77,6 +79,13 @@ export default function InsightsPage() {
     if (k) { setKey(k); load(k, '30'); }
   }, [load]);
 
+  const [, redraw] = useState(0);
+  const names = useCallback((d: ShopData) => {
+    d.shops.forEach((x) => { listed[x.id] = x.name; });
+    d.listings.forEach((x) => { listed[x.item] = (x.live ?? x.draft).name; });
+    redraw((n) => n + 1);
+  }, []);
+
   const total = (k: string) => report?.groups.total?.find(([x]) => x === k)?.[1] ?? 0;
   const g = report?.groups ?? {};
 
@@ -107,10 +116,12 @@ export default function InsightsPage() {
             <p className="mt-8 max-w-3xl text-xl" role="status">
               In the last {report.days} days you had: gift briefs <strong>{total('brief')}</strong>, searches <strong>{total('search')}</strong>, shop link presses <strong>{total('click')}</strong>.
             </p>
-            <div className="mt-10 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+            <OwnerShops accessKey={key} onData={names} />
+            <h2 className="h-section mt-16">Demand</h2>
+            <div className="mt-6 grid gap-x-14 gap-y-12 lg:grid-cols-2">
               {tables.map((t) => (
                 <section key={t.key}>
-                  <h2 className="text-2xl">{t.title}</h2>
+                  <h3 className="text-2xl">{t.title}</h3>
                   <p className="mb-3 mt-1 text-sm text-ink-soft">{t.note}</p>
                   {g[t.key]?.length ? (
                     <div className="max-h-96 overflow-y-auto border-t border-line" tabIndex={0} role="region" aria-label={t.title}>
@@ -122,11 +133,6 @@ export default function InsightsPage() {
                 </section>
               ))}
             </div>
-            <section className="mt-14"><h2 className="h-section">Shop applications</h2>
-              {report.partners.length ? <ul className="mt-4 border-t border-line">{report.partners.map((p) => (
-                <li key={p.createdAt} className="border-b border-line py-4"><p className="font-semibold">{p.shop}, {p.website}</p><p className="text-ink-soft">{p.sells}</p><p className="text-sm">{p.email}, {p.createdAt.slice(0, 10)}</p></li>
-              ))}</ul> : <p className="mt-3 text-ink-soft">None yet. They arrive from the List your shop page.</p>}
-            </section>
             <section className="mt-14"><h2 className="h-section">Gift suggestions</h2>
               {report.suggestions.length ? <ul className="mt-4 border-t border-line">{report.suggestions.map((s) => <li key={s.createdAt} className="border-b border-line py-3">{s.idea} <span className="text-sm text-ink-soft">{s.createdAt.slice(0, 10)}</span></li>)}</ul> : <p className="mt-3 text-ink-soft">None yet.</p>}
             </section>

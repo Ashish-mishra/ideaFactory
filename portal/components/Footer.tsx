@@ -31,6 +31,7 @@ export default function Footer() {
           <li><Link href="/help/">Help</Link></li>
           <li><Link href="/shops/">Where we send you</Link></li>
           <li><Link href="/partners/">List your shop</Link></li>
+          <li><Link href="/shop-account/">Shop sign-in</Link></li>
           <li><Link href="/privacy/">Privacy</Link></li>
           <li><Link href="/terms/">Terms</Link></li>
           {Object.entries(brandConfig).map(([k, b]) => (

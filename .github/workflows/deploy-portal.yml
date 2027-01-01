@@ -57,6 +57,11 @@ jobs:
             --stack-name IdfInterestStack \
             --query "Stacks[0].Outputs[?OutputKey=='InterestApiUrl'].OutputValue" \
             --output text) || { INTEREST=""; echo "::warning::IdfInterestStack output not readable; notify-me and suggestion forms will be hidden"; }
+          SHOP_CLIENT=$(aws cloudformation describe-stacks \
+            --stack-name IdfInterestStack \
+            --query "Stacks[0].Outputs[?OutputKey=='ShopClientId'].OutputValue" \
+            --output text) || { SHOP_CLIENT=""; echo "::warning::ShopClientId output not readable; shop sign-in will be unavailable"; }
+          echo "shopclient=$SHOP_CLIENT" >> "$GITHUB_OUTPUT"
           echo "interest=$INTEREST" >> "$GITHUB_OUTPUT"
           echo "bucket=$BUCKET" >> "$GITHUB_OUTPUT"
           echo "dist=$DIST_ID" >> "$GITHUB_OUTPUT"
@@ -71,6 +76,7 @@ jobs:
         env:
           NEXT_PUBLIC_VOTES_API: ${{ steps.outputs.outputs.votes }}
           NEXT_PUBLIC_INTEREST_API: ${{ steps.outputs.outputs.interest }}
+          NEXT_PUBLIC_SHOP_CLIENT_ID: ${{ steps.outputs.outputs.shopclient }}
           NEXT_PUBLIC_AMAZON_TAG: ${{ vars.AMAZON_TAG }}
         run: |
           rm -rf out/ .next/
@@ -89,6 +95,7 @@ jobs:
         env:
           NEXT_PUBLIC_VOTES_API: ${{ steps.outputs.outputs.votes }}
           NEXT_PUBLIC_INTEREST_API: ${{ steps.outputs.outputs.interest }}
+          NEXT_PUBLIC_SHOP_CLIENT_ID: ${{ steps.outputs.outputs.shopclient }}
           NEXT_PUBLIC_AMAZON_TAG: ${{ vars.AMAZON_TAG }}
           BASE_PATH: /startups
         run: |

@@ -4,10 +4,11 @@
   "private": true,
   "main": "index.ts",
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1200.0",
     "@aws-sdk/client-dynamodb": "^3.1033.0",
-    "@aws-sdk/lib-dynamodb": "^3.1033.0",
+    "@aws-sdk/client-sns": "^3.1033.0",
     "@aws-sdk/client-ssm": "^3.1033.0",
-    "@aws-sdk/client-sns": "^3.1033.0"
+    "@aws-sdk/lib-dynamodb": "^3.1033.0"
   },
   "devDependencies": {
     "@types/aws-lambda": "8.10.145"

@@ -8,6 +8,8 @@ import * as sns from "aws-cdk-lib/aws-sns";
 import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
 import * as apigw from "aws-cdk-lib/aws-apigatewayv2";
 import * as integrations from "aws-cdk-lib/aws-apigatewayv2-integrations";
+import * as authorizers from "aws-cdk-lib/aws-apigatewayv2-authorizers";
+import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as path from "node:path";
 
 /** Collects "notify me" WhatsApp numbers for gift concepts and alerts the owner via WhatsApp Cloud API. */
@@ -74,6 +76,67 @@ export class InterestStack extends cdk.Stack {
         resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${tokenParam}`],
       })
     );
+
+    // Shop accounts. People join only by invitation, sent when the owner approves an application.
+    // Cognito's built-in sender allows about 50 emails a day; connect SES here if that is ever too few.
+    const shopPool = new cognito.UserPool(this, "ShopUsers", {
+      userPoolName: "ideafactory-shops",
+      selfSignUpEnabled: false,
+      signInAliases: { email: true },
+      signInCaseSensitive: false,
+      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+      passwordPolicy: {
+        minLength: 10, requireDigits: true, requireLowercase: true, requireUppercase: false, requireSymbols: false,
+        tempPasswordValidity: cdk.Duration.days(7),
+      },
+      userInvitation: {
+        emailSubject: "Your shop account on uniqueideas.in",
+        emailBody:
+          "Your shop has been approved on uniqueideas.in.<br><br>Sign in at https://uniqueideas.in/shop-account/ within 7 days, using this email address.<br>Temporary password: {####}<br><br>You will choose your own password when you sign in.<br><br>Account reference: {username}",
+      },
+      userVerification: {
+        emailSubject: "Reset your uniqueideas.in password",
+        emailBody: "Your code to reset your uniqueideas.in shop password is {####}. If you did not ask for this, ignore this email.",
+      },
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+    const shopClient = shopPool.addClient("ShopWeb", {
+      authFlows: { userPassword: true },
+      generateSecret: false,
+      preventUserExistenceErrors: true,
+      accessTokenValidity: cdk.Duration.hours(1),
+      idTokenValidity: cdk.Duration.hours(1),
+      refreshTokenValidity: cdk.Duration.days(1),
+      disableOAuth: true,
+      // shops can't change the email address their account was approved with
+      writeAttributes: new cognito.ClientAttributes().withStandardAttributes({ fullname: true }),
+    });
+    const shopsFn = new nodejs.NodejsFunction(this, "ShopsFn", {
+      entry: path.join(__dirname, "..", "lambda", "interest", "shops.ts"),
+      runtime: lambda.Runtime.NODEJS_20_X,
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(15),
+      architecture: lambda.Architecture.ARM_64,
+      environment: {
+        INTEREST_TABLE: table.tableName,
+        ALERT_TOPIC_ARN: topic.topicArn,
+        INSIGHTS_TOKEN_PARAM: tokenParam,
+        USER_POOL_ID: shopPool.userPoolId,
+        ALLOWED_ORIGINS: "https://uniqueideas.in,http://localhost:3100",
+        IP_SALT: process.env.IP_SALT ?? "idf-default-salt-change-me",
+      },
+      bundling: { minify: true, sourceMap: false, externalModules: ["@aws-sdk/*"] },
+    });
+    table.grantReadWriteData(shopsFn);
+    topic.grantPublish(shopsFn);
+    shopPool.grant(shopsFn, "cognito-idp:AdminCreateUser", "cognito-idp:AdminDeleteUser");
+    shopsFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["ssm:GetParameter"],
+        resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${tokenParam}`],
+      })
+    );
+
     topic.grantPublish(fn);
     fn.addToRolePolicy(
       new iam.PolicyStatement({
@@ -106,7 +169,17 @@ export class InterestStack extends cdk.Stack {
     }
     api.addRoutes({ path: "/insights", methods: [apigw.HttpMethod.GET], integration: demand });
 
+    const shops = new integrations.HttpLambdaIntegration("ShopsIntegration", shopsFn);
+    const shopSignIn = new authorizers.HttpUserPoolAuthorizer("ShopSignIn", shopPool, { userPoolClients: [shopClient] });
+    api.addRoutes({ path: "/listings", methods: [apigw.HttpMethod.GET], integration: shops });
+    api.addRoutes({ path: "/owner/shops", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST], integration: shops });
+    api.addRoutes({ path: "/shop/me", methods: [apigw.HttpMethod.GET], integration: shops, authorizer: shopSignIn });
+    for (const route of ["/shop/listing", "/shop/listing/delete"]) {
+      api.addRoutes({ path: route, methods: [apigw.HttpMethod.POST], integration: shops, authorizer: shopSignIn });
+    }
+
     new cdk.CfnOutput(this, "InterestApiUrl", { value: api.apiEndpoint });
+    new cdk.CfnOutput(this, "ShopClientId", { value: shopClient.userPoolClientId });
     new cdk.CfnOutput(this, "InterestTableName", { value: table.tableName });
   }
 }

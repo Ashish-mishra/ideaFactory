@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <h2>When you search or use the gift finder</h2>
         <p>We add to anonymous daily totals: which people, occasions, budgets and interests were chosen, which words were searched, and which shop links were pressed. The totals can&apos;t be traced to you. Your IP address is used in scrambled form for a few minutes to block abuse. We remove email addresses and long numbers from searches, and we count nothing if your browser sends a Global Privacy Control signal. Totals are kept for about 400 days, and we may share them with shops, for example to say how many people looked for Diwali gifts.</p>
         <h2>When you apply to list a shop</h2>
-        <p>We store the shop name, website, email address and description you send, and use them to reply to you.</p>
+        <p>We store the shop name, website, email address and description you send, and use them to reply to you. If we decline, we delete the application. If we approve it, you get an account: we store your email address and the gifts you add, and your password is held by Amazon Cognito in a form we can&apos;t read. Your shop&apos;s name, website, description and approved gifts are public. Your sign-in is kept in your browser until you close the tab or sign out. <Link href="/help/">Ask us</Link> to close the account and we delete all of it, except anonymous link counts.</p>
         <h2>When you suggest a gift</h2>
         <p>We store the text you send and the time. Please leave personal details out of it.</p>
         <h2>Who else is involved</h2>

@@ -4,6 +4,8 @@ import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { Disclosure, IdeaRoutes } from '@/components/IdeaRoutes';
 import GiftCard, { GiftGrid } from '@/components/GiftCard';
+import ListingCards from '@/components/ListingCards';
+import { matchListings, useListings } from '@/lib/listings';
 import ShareButtons from '@/components/ShareButtons';
 import SuggestForm from '@/components/SuggestForm';
 import { breadcrumbSchema } from '@/lib/schema';
@@ -22,8 +24,10 @@ export default function FindPage() {
 
   const own = useMemo(() => matchProducts(b), [b]);
   const ideas = useMemo(() => matchIdeas(b), [b]);
+  const partners = useListings();
+  const fromShops = useMemo(() => matchListings(b, partners.listings), [b, partners]);
   const concepts = gifts.filter((g) => g.kind === 'idea' && (!b.for || g.occasions.includes(b.for)) && (!b.occasion || g.occasions.includes(b.occasion))).slice(0, 3);
-  const total = own.length + ideas.length;
+  const total = own.length + ideas.length + fromShops.length;
 
   // count a brief once the visitor pauses, not on every change
   useEffect(() => {
@@ -96,12 +100,20 @@ export default function FindPage() {
           </section>
         )}
 
+        {fromShops.length > 0 && (
+          <section className="mt-16">
+            <h2 className="h-section">From listed shops</h2>
+            <p className="mb-6 mt-2 max-w-2xl text-ink-soft">Independent shops we&apos;ve checked. They set the price and delivery time, so confirm both on their page.</p>
+            <ListingCards items={fromShops.slice(0, limit + 1)} shops={partners.shops} />
+          </section>
+        )}
+
         {ideas.length > 0 && (
           <section className="mt-16">
             <h2 className="h-section">{own.length ? 'More ideas, from other shops' : 'Ideas, and where to buy them'}</h2>
             <div className="mb-6 mt-2"><Disclosure /></div>
             <IdeaRoutes ideas={ideas.slice(0, limit)} budget={b.budget} />
-            {ideas.length > limit && <button type="button" onClick={() => setLimit(limit + STEP)} className="btn btn-line mt-8">Show more ideas</button>}
+            {(ideas.length > limit || fromShops.length > limit + 1) && <button type="button" onClick={() => setLimit(limit + STEP)} className="btn btn-line mt-8">Show more ideas</button>}
             {!!b.budget && <p className="mt-6 max-w-2xl text-sm text-ink-soft">We add your budget to the search, but shops set their own prices. Check before you buy.</p>}
           </section>
         )}

@@ -12,7 +12,7 @@ function ApplyForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
   if (!INTEREST_API) return <p className="rounded-art bg-wash p-6">Applications aren&apos;t open yet. Please check back soon.</p>;
-  if (state === 'done') return <p role="status" className="rounded-art bg-wash p-6 text-xl font-bold">Application sent. We&apos;ll reply by email if it looks like a fit.</p>;
+  if (state === 'done') return <p role="status" className="rounded-art bg-wash p-6 text-xl font-bold">Application sent. If it&apos;s a fit, we&apos;ll email you an invitation to your shop account.</p>;
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setState('sending');
@@ -59,10 +59,12 @@ export default function PartnersPage() {
           <h2>What you get</h2>
           <ul>
             <li>Links from the gift finder and the gift guides you suit</li>
-            <li>A summary of how many people we sent, and which people and occasions they were buying for</li>
+            <li>An account where you add gifts and change them. We check each one before it appears</li>
+            <li>Your own numbers: how many people we sent, for which gifts, and who they were buying for</li>
           </ul>
           <h2>What you can&apos;t buy</h2>
           <p>A higher position. Matches depend on the shopper&apos;s answers. If we are ever paid for a link, we say so next to it. Read <Link href="/shops/">how we choose</Link>.</p>
+          <p>Already approved? <Link href="/shop-account/">Sign in to your shop account</Link>.</p>
         </div>
         <ApplyForm />
       </div>

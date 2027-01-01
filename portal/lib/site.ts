@@ -15,3 +15,6 @@ export function shopUrl(url: string, content: string): string {
   u.searchParams.set('utm_content', content);
   return u.toString();
 }
+
+/** ShopClientId stack output (a public id, not a secret). Shop sign-in is unavailable until it is set. */
+export const SHOP_CLIENT_ID = process.env.NEXT_PUBLIC_SHOP_CLIENT_ID ?? '';

@@ -9,6 +9,8 @@ import { type OccasionPage, occasionPages, getOccasionBySlug } from '@/lib/occas
 import { answers } from '@/lib/answers';
 import { Disclosure, IdeaRoutes } from '@/components/IdeaRoutes';
 import { emptyBrief, matchIdeas, setCurrentBrief } from '@/lib/intent';
+import ListingCards from '@/components/ListingCards';
+import { matchListings, useListings } from '@/lib/listings';
 import { gifts } from '@/lib/catalogue';
 import { tagBySlug } from '@/lib/occasions';
 import { products } from '@/data/products';
@@ -33,6 +35,8 @@ export default function OccasionRoute({ page, quick }: { page: OccasionPage; qui
   };
   // "Personalised" is a style rather than a brief, so list the made-to-order ideas there
   const routed = matchIdeas(brief).filter((r) => page.slug !== 'personalized-gifts' || /personalised|custom/.test(r.item.query)).map((r) => ({ ...r, reason: '' }));
+  const partners = useListings();
+  const fromShops = page.slug === 'personalized-gifts' ? [] : matchListings(brief, partners.listings).slice(0, 6).map((r) => ({ ...r, reason: '' }));
   const findUrl = brief.for ? `/find/?for=${brief.for}` : brief.occasion ? `/find/?occasion=${brief.occasion}` : brief.budget ? `/find/?budget=${brief.budget}` : '/find/';
   useEffect(() => setCurrentBrief({ ...emptyBrief, for: group === 'person' ? page.slug : '', occasion: group === 'occasion' ? page.slug : '' }), [group, page.slug]);
   const updated = new Date(`${page.updated}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -86,6 +90,14 @@ export default function OccasionRoute({ page, quick }: { page: OccasionPage; qui
                 {g.body.map((para) => <p key={para} className="mt-4 text-ink-soft">{para}</p>)}
               </div>
             ))}
+          </section>
+        )}
+
+        {fromShops.length > 0 && (
+          <section className="mt-20">
+            <h2 className="h-section">From listed shops</h2>
+            <p className="mb-6 mt-2 max-w-2xl text-ink-soft">Independent shops we&apos;ve checked. They set the price and delivery time, so confirm both on their page.</p>
+            <ListingCards items={fromShops} shops={partners.shops} />
           </section>
         )}
 

@@ -46,7 +46,7 @@ export function describeBrief(b: Brief): string {
 
 const rupees = (p: Product) => Number(p.price.replace(/[₹,]/g, ''));
 
-function reason(b: Brief, likes: string[]): string {
+export function reason(b: Brief, likes: string[]): string {
   const who = tagBySlug(b.for);
   const event = tagBySlug(b.occasion);
   const shared = b.likes.filter((l) => likes.includes(l)).map(interestLabel);

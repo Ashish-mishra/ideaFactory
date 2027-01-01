@@ -16,7 +16,8 @@ A gift discovery site for India. Visitors describe who a gift is for, and we rou
 | `/saved/` | Saved gifts and shareable wishlists (`?list=`) |
 | `/shops/` | Every shop we link to, who runs it, whether we are paid, how we choose |
 | `/partners/` | Shops apply to be listed |
-| `/insights/` | Owner report: briefs, unmet demand, searches, clicks, applications. Needs the access key |
+| `/shop-account/` | Approved shops sign in, add gifts and see their own numbers |
+| `/insights/` | Owner only: approve shops and their gifts, and see briefs, unmet demand, searches and clicks. Needs the access key |
 | `/llms.txt`, `/gifts.json` | The catalogue for AI assistants and other software, built from the same data |
 | `/about/`, `/help/`, `/privacy/`, `/terms/` | Information pages |
 
@@ -47,6 +48,7 @@ npm run typecheck && npm run build         # static export in portal/out
 | Build variable | Effect |
 |---|---|
 | `NEXT_PUBLIC_INTEREST_API` | `InterestApiUrl` output of `IdfInterestStack`. Without it the forms are hidden, nothing is counted and `/insights/` is empty |
+| `NEXT_PUBLIC_SHOP_CLIENT_ID` | `ShopClientId` output of `IdfInterestStack`. Shop sign-in is unavailable without it |
 | `NEXT_PUBLIC_AMAZON_TAG` | Amazon Associates tag. Turns on the commission disclosure. In CI, set the repository variable `AMAZON_TAG` |
 | `NEXT_PUBLIC_VOTES_API` | Optional override for the votes API |
 
@@ -69,7 +71,18 @@ Create the access key for `/insights/` once. Use a long random value and keep it
 aws ssm put-parameter --type SecureString --name /ideafactory/insights-token --value "$(openssl rand -hex 24)" --region ap-south-1 --profile giftshop
 ```
 
-Demand is kept as daily totals (`pk = STAT#<date>`) for 400 days, with no visitor records. Shop applications are under `pk = PARTNER`.
+Demand is kept as daily totals (`pk = STAT#<date>`) for 400 days, with no visitor records.
+
+### Shop accounts
+
+1. A shop applies at `/partners/` and you get an email.
+2. Approve it at `/insights/`. Cognito emails the shop a temporary password, valid for 7 days. Accounts can't be created any other way.
+3. The shop adds gifts at `/shop-account/`. Links must be on the shop's own site. Each gift, and each change, waits for your approval. The approved version stays up in the meantime.
+4. You can pause, resume or remove a shop. Removing deletes its gifts and sign-in.
+
+Approved gifts load from the API in the browser, so they appear within about 5 minutes without a deploy. That also means they aren't in the static pages, `gifts.json` or `llms.txt`.
+
+Code: `infra/lambda/interest/shops.ts`. Records: `PARTNER` (applications), `SHOP`, `SHOPUSER` (Cognito user to shop) and `LISTING`. Cognito's own sender allows about 50 emails a day.
 
 Suggestions are stored in the `ideafactory-interest` table under `pk = SUGGESTION`.
 
