@@ -9,6 +9,7 @@ import { events, people, styles, type OccasionTag } from '@/lib/occasions';
 const links = [
   { href: '/find/', label: 'Find a gift' },
   { href: '/gifts/', label: 'All gifts' },
+  { href: '/popular/', label: 'Popular' },
   { href: '/ideas/', label: 'Vote for next' },
   { href: '/about/', label: 'About' },
 ];

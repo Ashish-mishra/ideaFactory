@@ -14,6 +14,7 @@ A gift discovery site for India. Visitors describe who a gift is for, and we rou
 | `/<occasion>/` | 16 editorial gift guides |
 | `/occasions/` | Gifting dates and a calendar reminder download |
 | `/saved/` | Saved gifts and shareable wishlists (`?list=`) |
+| `/popular/` | Gifts ranked by shopper activity, by occasion, person and type. Shows labelled picks until there is enough data |
 | `/wishlists/`, `/wishlists/edit/#<id>.<key>`, `/wishlist/?id=` | Make, edit (private link) and view a public wishlist |
 | `/shops/` | Every shop we link to, who runs it, whether we are paid, how we choose |
 | `/partners/` | Shops apply to be listed |
@@ -31,6 +32,7 @@ A gift discovery site for India. Visitors describe who a gift is for, and we rou
 | Shops we route to | `portal/data/merchants.ts` |
 | Gift types sold at other shops | `portal/data/giftIdeas.ts` (the build fails on an unknown shop or tag) |
 | Matching rules | `portal/lib/intent.ts` |
+| Words the gift finder understands | `portal/lib/understand.ts` |
 | Direct answer at the top of each guide | `portal/lib/answers.ts` |
 | Gift guide text | `portal/lib/occasionPages.ts` |
 | Guide names in menus, festival dates | `portal/lib/occasions.ts` (add each new year's dates by hand) |
@@ -73,6 +75,10 @@ aws ssm put-parameter --type SecureString --name /ideafactory/insights-token --v
 ```
 
 Demand is kept as daily totals (`pk = STAT#<date>`) for 400 days, with no visitor records.
+
+### Popular gifts
+
+One point for a shop link press or a wishlist add, at most once per person, gift and day, over the last 30 days. A gift needs 5 points in a list to be ranked there (`MIN_POINTS` in `infra/lambda/interest/popular.ts`), and a list needs 3 ranked gifts to replace our picks. Only the order is published, never the counts.
 
 ### Wishlists
 

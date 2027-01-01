@@ -7,6 +7,7 @@ Prices are in Indian rupees. Content last updated 2027-01-01. We run CreateMyGif
 ## Gift finder
 
 - [Find a gift](https://uniqueideas.in/find/): accepts a brief in the URL, for example https://uniqueideas.in/find/?for=unique-gifts-for-parents&occasion=unique-diwali-gifts&budget=1000
+- [Popular gifts](https://uniqueideas.in/popular/): ranked by what shoppers pressed or wished for in the last 30 days, by occasion, person and type
 - [Make a gift wishlist](https://uniqueideas.in/wishlists/): free, no account, takes links from any shop, and friends can mark what they are getting
 - [All data as JSON](https://uniqueideas.in/gifts.json): products, gift ideas and concepts
 

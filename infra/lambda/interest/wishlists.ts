@@ -2,6 +2,7 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda
 import { DeleteCommand, GetCommand, PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import crypto from "node:crypto";
 import { TABLE, WORD, alertOwner, authorised, day, ddb, json, overLimit, parseBody, text } from "./common";
+import { addPoint } from "./popular";
 
 /**
  * Public wishlists, made without an account.
@@ -99,6 +100,13 @@ async function removeList(id: string) {
 const view = ({ id, title, occasion, date, note, items }: List) => ({ id, title, occasion, date, note, items });
 const editorView = async (l: List) => ({ ...view(l), showTaken: l.showTaken, rev: l.rev, ...(l.showTaken ? { taken: await takenItems(l) } : {}) });
 
+/** Gifts new to a list count towards what's popular. Links from other sites don't. */
+async function countNew(event: APIGatewayProxyEventV2, list: List, before: Item[] = []) {
+  const had = new Set(before.map((i) => i.ref));
+  const refs = new Set(list.items.map((i) => i.ref).filter((r): r is string => !!r && !r.startsWith("i:") && !had.has(r)));
+  await Promise.all([...refs].map((r) => addPoint(event, r, "", list.occasion))).catch((e) => console.error("popular error", (e as Error).message));
+}
+
 async function create(event: APIGatewayProxyEventV2, body: Record<string, unknown>) {
   const d = checkDetails(body);
   if (typeof d === "string") return json(event, 400, { error: d });
@@ -114,6 +122,7 @@ async function create(event: APIGatewayProxyEventV2, body: Record<string, unknow
       UpdateExpression: "ADD n :one SET #ttl = :ttl", ExpressionAttributeNames: { "#ttl": "ttl" }, ExpressionAttributeValues: { ":one": 1, ":ttl": ttl() },
     })
   );
+  await countNew(event, list);
   return json(event, 200, { ...(await editorView(list)), key: secret });
 }
 
@@ -127,6 +136,7 @@ async function save(event: APIGatewayProxyEventV2, list: List, body: Record<stri
     if (conditionFailed(e)) return json(event, 409, { error: "this list was changed in another tab or device, so reload the page first" });
     throw e;
   }
+  await countNew(event, next, list.items);
   const kept = new Set(next.items.map((i) => i.id));
   for (const i of list.items) if (!kept.has(i.id)) await ddb.send(new DeleteCommand({ TableName: TABLE, Key: key(list.id, `TAKEN#${i.id}`) }));
   return json(event, 200, await editorView(next));

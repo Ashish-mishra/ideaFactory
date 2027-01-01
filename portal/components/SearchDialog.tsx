@@ -8,6 +8,8 @@ import { ideaUrl, trackSearch } from '@/lib/intent';
 import { giftIdeas } from '@/data/giftIdeas';
 import ShopLink from '@/components/ShopLink';
 import { merchantById } from '@/data/merchants';
+import { briefQuery, describeBrief } from '@/lib/intent';
+import { gotSomething, understand } from '@/lib/understand';
 import { occasionTags } from '@/lib/occasions';
 
 export default function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -30,7 +32,10 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
 
   // gift types sold elsewhere: "yoga", "coffee", "wallet"
   const elsewhere = typed.length > 2 ? giftIdeas.filter((g) => `${g.name} ${g.query}`.toLowerCase().includes(typed.replace(/s$/, ''))).slice(0, 3) : [];
-  const hits = found.length + elsewhere.length + guides.length;
+  // "gift for dad under 1000" is a brief, not a search
+  const read = typed.length > 3 ? understand(q) : null;
+  const brief = read && gotSomething(read) ? read.brief : null;
+  const hits = (brief ? 1 : 0) + found.length + elsewhere.length + guides.length;
   useEffect(() => {
     if (!open) return;
     const t = setTimeout(() => trackSearch(q, hits), 2000);
@@ -43,9 +48,12 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
       {open && (
         <div className="max-h-[80vh] overflow-y-auto p-5">
           <form onSubmit={(e) => { e.preventDefault(); onClose(); router.push(`/gifts/${typed ? `?q=${encodeURIComponent(q.trim())}` : ''}`); }} className="flex gap-2">
-            <input autoFocus type="search" aria-label="Search gifts" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search gifts, people or occasions" className="field text-lg" />
+            <input autoFocus type="search" aria-label="Search gifts" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try: gift for dad under 1000" className="field text-lg" />
             <button type="button" onClick={onClose} aria-label="Close search" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-wash"><Icon name="close" /></button>
           </form>
+          {brief && (
+            <Link href={`/find/?${new URLSearchParams(briefQuery(brief))}`} onClick={onClose} className="mt-4 block rounded-xl bg-marigold-soft p-4 font-semibold hover:underline">Find {describeBrief(brief)}</Link>
+          )}
           {found.length > 0 && (
             <ul className="mt-4">
               {found.map((g) => (
@@ -71,7 +79,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
               </ul>
             </div>
           )}
-          {typed && !found.length && !elsewhere.length && <p className="mt-5 text-ink-soft">No gifts match &ldquo;{q.trim()}&rdquo;. Try a person, an occasion, or a word like &ldquo;photo&rdquo;.</p>}
+          {typed && !brief && !found.length && !elsewhere.length && <p className="mt-5 text-ink-soft">No gifts match &ldquo;{q.trim()}&rdquo;. Try a person, an occasion, or a word like &ldquo;photo&rdquo;.</p>}
           {guides.length > 0 && (
             <div className="mt-5 border-t border-line pt-4">
               <p className="font-semibold">Gift guides</p>

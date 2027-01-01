@@ -71,6 +71,7 @@ export default function OccasionRoute({ page, quick }: { page: OccasionPage; qui
             <p className="text-xl font-bold">Know what they like?</p>
             <p className="mt-1 text-ink-soft">Add their interests and your budget to narrow this down.</p>
             <Link href={findUrl} className="btn btn-rani mt-4">Find a gift</Link>
+            {group !== 'style' && <p className="mt-3"><Link href={`/popular/?${group === 'person' ? 'for' : 'occasion'}=${page.slug}`} className="link">See what&apos;s popular</Link></p>}
           </div>
         </section>
 

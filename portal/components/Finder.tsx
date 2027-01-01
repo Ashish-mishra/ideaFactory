@@ -60,6 +60,7 @@ export default function Finder() {
       <div className="wrap -mt-48 sm:-mt-54">
         <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href={`/find/${qs ? `?${qs}` : ''}`} className="btn btn-ink">{total ? `See ${total} ${total === 1 ? 'match' : 'matches'}` : 'Widen the search'}</Link>
+          <Link href="/find/#describe" className="link py-2 font-semibold">Describe them in your own words</Link>
           <p role="status" className="sr-only">{total} {total === 1 ? 'gift matches' : 'gifts match'}</p>
         </div>
         {preview.length > 0 && (

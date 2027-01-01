@@ -14,14 +14,16 @@ export interface Brief {
 }
 export const emptyBrief: Brief = { for: '', occasion: '', budget: '', when: '', likes: [] };
 
-export const budgets: [string, string][] = [['500', 'under ₹500'], ['1000', 'under ₹1,000'], ['3000', 'under ₹3,000'], ['10000', 'under ₹10,000']];
+export const budgets: [string, string][] = [
+  ['500', 'under ₹500'], ['1000', 'under ₹1,000'], ['1500', 'under ₹1,500'], ['2000', 'under ₹2,000'], ['3000', 'under ₹3,000'], ['5000', 'under ₹5,000'], ['10000', 'under ₹10,000'],
+];
 export const budgetLabel = (b: string) => budgets.find(([v]) => v === b)?.[1] ?? '';
 
 export const interests: [string, string][] = [
   ['art', 'Art and craft'], ['books', 'Books'], ['cooking', 'Cooking'], ['fashion', 'Fashion'], ['fitness', 'Fitness'], ['home', 'Home'],
   ['learning', 'Learning and play'], ['music', 'Music'], ['plants', 'Plants'], ['spiritual', 'Prayer and ritual'], ['tech', 'Gadgets'], ['travel', 'Travel'],
 ];
-const interestLabel = (id: string) => interests.find(([v]) => v === id)?.[1].toLowerCase() ?? '';
+export const interestLabel = (id: string) => interests.find(([v]) => v === id)?.[1].toLowerCase() ?? '';
 
 export function parseBrief(q: Record<string, string | string[] | undefined>): Brief {
   const s = (k: string) => (typeof q[k] === 'string' ? (q[k] as string) : '');
@@ -65,7 +67,7 @@ export function matchProducts(b: Brief): Routed<Product>[] {
   return products
     .filter((p) => (!b.for || p.occasions.includes(b.for)) && (!b.occasion || p.occasions.includes(b.occasion))
       && (!b.budget || rupees(p) <= Number(b.budget)) && !(b.when && p.badge === 'Pre-Order'))
-    .map((item) => ({ item, reason: reason(b, []) }));
+    .map((item) => ({ item, reason: reason(b, item.likes) }));
 }
 
 /** Gift types sold elsewhere. Interests affect the order but never hide a result. */

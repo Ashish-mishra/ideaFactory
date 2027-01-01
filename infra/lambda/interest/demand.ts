@@ -2,12 +2,14 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda
 import { PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import crypto from "node:crypto";
 import { TABLE, alertOwner, authorised, day, ddb, json, overLimit, parseBody, text, word } from "./common";
+import { addPoint, popular, refFor } from "./popular";
 
 /**
  * Anonymous demand counts, shop applications and the owner's insights report.
  *
  *   POST /event     one brief, search or click. Adds to daily totals; no visitor record is stored.
  *   POST /partner   a shop asking to be listed
+ *   GET  /popular   the order of popular gifts, by person and occasion
  *   GET  /insights  totals for the owner, behind a bearer token kept in SSM
  */
 const STAT_DAYS = 400;
@@ -53,6 +55,8 @@ async function recordEvent(event: APIGatewayProxyEventV2, body: Record<string, u
   const counters = countersFor(body);
   if (!counters.length) return json(event, 400, { error: "bad event" });
   if (await overLimit(event, "EVENT", 40)) return json(event, 429, { error: "too many requests" });
+  const ref = body.type === "click" ? refFor(word(body.shop), word(body.item)) : "";
+  if (ref) await addPoint(event, ref, body.for, body.occasion);
   const ttl = Math.floor(Date.now() / 1000) + STAT_DAYS * 86400;
   await Promise.all(
     counters.map((sk) =>
@@ -126,6 +130,7 @@ async function insights(event: APIGatewayProxyEventV2) {
     const cut = sk.indexOf("#");
     (groups[sk.slice(0, cut)] ??= []).push([sk.slice(cut + 1), n]);
   }
+  delete groups.pop; // shown on /popular/ instead
   for (const k of Object.keys(groups)) groups[k] = groups[k].sort((a, b) => b[1] - a[1]).slice(0, 200);
   const suggestions = await latest("SUGGESTION");
   return json(event, 200, { days, groups, suggestions });
@@ -135,6 +140,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   const method = event.requestContext.http.method;
   const path = event.rawPath;
   if (method === "GET" && path.endsWith("/insights")) return insights(event);
+  if (method === "GET" && path.endsWith("/popular")) return popular(event);
   if (method !== "POST") return json(event, 404, { error: "not found" });
 
   const body = parseBody(event);

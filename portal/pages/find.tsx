@@ -4,13 +4,16 @@ import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { Disclosure, IdeaRoutes } from '@/components/IdeaRoutes';
 import GiftCard, { GiftGrid } from '@/components/GiftCard';
+import DescribeBox from '@/components/DescribeBox';
+import { usePopular, byPopularity } from '@/lib/popular';
+import { listingRef } from '@/lib/giftRefs';
 import ListingCards from '@/components/ListingCards';
 import { matchListings, useListings } from '@/lib/listings';
 import ShareButtons from '@/components/ShareButtons';
 import SuggestForm from '@/components/SuggestForm';
 import { breadcrumbSchema } from '@/lib/schema';
 import { giftById, gifts } from '@/lib/catalogue';
-import { events, people, tagBySlug } from '@/lib/occasions';
+import { events, people } from '@/lib/occasions';
 import { useUrlState } from '@/lib/useUrlState';
 import { SITE_URL } from '@/lib/site';
 import { briefIsEmpty, briefQuery, budgets, describeBrief, emptyBrief, interests, matchIdeas, matchProducts, parseBrief, setCurrentBrief, trackBrief, type Brief } from '@/lib/intent';
@@ -22,12 +25,34 @@ export default function FindPage() {
   const [b, setB] = useUrlState<Brief>(emptyBrief, parseBrief, briefQuery);
   const [limit, setLimit] = useState(STEP);
 
+  const [sort, setSort] = useState<'fit' | 'popular'>('fit');
+  const popular = usePopular();
+  // the most specific list that has enough data: occasion, then person, then everything
+  const order = popular.groups[b.occasion] ?? popular.groups[b.for] ?? popular.all;
   const own = useMemo(() => matchProducts(b), [b]);
-  const ideas = useMemo(() => matchIdeas(b), [b]);
+  const ideas = useMemo(() => {
+    const list = matchIdeas(b);
+    return sort === 'popular' ? byPopularity(list, (r) => `g:${r.item.id}`, order) : list;
+  }, [b, sort, order]);
   const partners = useListings();
-  const fromShops = useMemo(() => matchListings(b, partners.listings), [b, partners]);
+  const fromShops = useMemo(() => {
+    const list = matchListings(b, partners.listings);
+    return sort === 'popular' ? byPopularity(list, (r) => listingRef(r.item), order) : list;
+  }, [b, partners, sort, order]);
   const concepts = gifts.filter((g) => g.kind === 'idea' && (!b.for || g.occasions.includes(b.for)) && (!b.occasion || g.occasions.includes(b.occasion))).slice(0, 3);
   const total = own.length + ideas.length + fromShops.length;
+
+  // a short list: add the closest gifts that don't fit, and say which answer would have to change
+  const near = useMemo(() => {
+    if (total > 3) return null;
+    const tries: [Partial<Brief>, string][] = [[{ when: '' }, 'if you can wait longer than a week'], [{ budget: '' }, 'if you spend a little more'], [{ occasion: '' }, 'if the occasion is flexible']];
+    const shown = new Set(ideas.map((r) => r.item.id));
+    for (const [change, text] of tries) {
+      const list = matchIdeas({ ...b, ...change }).filter((r) => !shown.has(r.item.id)).sort((x, y) => x.item.from - y.item.from);
+      if (list.length > 1) return { change, text, list: list.slice(0, 4) };
+    }
+    return null;
+  }, [b, total, ideas]);
 
   // count a brief once the visitor pauses, not on every change
   useEffect(() => {
@@ -59,8 +84,9 @@ export default function FindPage() {
         <div className="wrap pb-10 pt-6">
           <Breadcrumbs trail={trail} />
           <h1 className="h-page mt-5">Tell us about them</h1>
-          <p className="mt-3 max-w-2xl text-lg">Fill in what you know. We&apos;ll match gifts from our shops and others, and tell you why each one fits.</p>
+          <p className="mt-3 max-w-2xl text-lg">Describe them in your own words, or choose from the lists. We&apos;ll match gifts from our shops and others, and tell you why each one fits.</p>
           <div className="mt-7 rounded-art bg-white p-4 sm:p-6">
+            <DescribeBox onBrief={(next) => { setB(next); setLimit(STEP); }} />
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {select('for', 'Who is it for?', [['', 'Anyone'], ...people.map((p): [string, string] => [p.slug, p.label])])}
               {select('occasion', 'Occasion', [['', 'Any occasion'], ...events.map((p): [string, string] => [p.slug, p.label])])}
@@ -86,6 +112,11 @@ export default function FindPage() {
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-1">
           <p role="status" className="text-lg font-semibold">{total} {total === 1 ? 'match' : 'matches'}{briefIsEmpty(b) ? '' : ` for ${describeBrief(b)}`}</p>
           {!briefIsEmpty(b) && <button type="button" onClick={() => update(emptyBrief)} className="link py-2">Start again</button>}
+          {order.length > 0 && total > 1 && (
+            <label className="ml-auto flex items-center gap-2 text-sm font-semibold">Sort by
+              <select value={sort} onChange={(e) => setSort(e.target.value as 'fit' | 'popular')} className="field w-auto text-base font-normal"><option value="fit">Best match</option><option value="popular">Most popular</option></select>
+            </label>
+          )}
         </div>
 
         {own.length > 0 && (
@@ -120,10 +151,17 @@ export default function FindPage() {
 
         {total === 0 && (
           <div className="mt-10 rounded-art bg-wash p-8 sm:p-10">
-            <p className="text-xl font-bold">We don&apos;t have a match for that yet</p>
-            <p className="mt-1 max-w-xl text-ink-soft">Try a higher budget or a different occasion.{b.for && <> Our <Link href={`/${b.for}/`} className="link">guide for {tagBySlug(b.for)?.label.replace(/^For /, '').toLowerCase()}</Link> also has ideas that cost little or nothing.</>}</p>
+            <p className="text-xl font-bold">Nothing fits all of that</p>
             <button type="button" onClick={() => update({ budget: '', occasion: '', when: '' })} className="btn btn-ink mt-5">Widen the search</button>
           </div>
+        )}
+
+        {near && (
+          <section className="mt-16">
+            <h2 className="h-section">Close, {near.text}</h2>
+            <p className="mb-6 mt-2 text-ink-soft">These don&apos;t fit everything you said. <button type="button" onClick={() => update(near.change)} className="link">Change my answers to include them</button></p>
+            <IdeaRoutes ideas={near.list.map((r) => ({ ...r, reason: '' }))} budget={near.change.budget ?? b.budget} />
+          </section>
         )}
 
         {!briefIsEmpty(b) && total > 0 && (

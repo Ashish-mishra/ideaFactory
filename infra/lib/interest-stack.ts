@@ -192,6 +192,7 @@ export class InterestStack extends cdk.Stack {
     for (const route of ["/event", "/partner"]) {
       api.addRoutes({ path: route, methods: [apigw.HttpMethod.POST], integration: demand });
     }
+    api.addRoutes({ path: "/popular", methods: [apigw.HttpMethod.GET], integration: demand });
     api.addRoutes({ path: "/insights", methods: [apigw.HttpMethod.GET], integration: demand });
 
     const shops = new integrations.HttpLambdaIntegration("ShopsIntegration", shopsFn);

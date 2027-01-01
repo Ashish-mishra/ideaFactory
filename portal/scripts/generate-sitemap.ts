@@ -47,7 +47,7 @@ const staticPages: SitemapEntry[] = [
     url, lastmod: CATALOGUE_UPDATED, changefreq: 'weekly', priority: '0.9',
   })),
   ...ideas.map((i) => ({ url: `/ideas/${i.slug}/`, lastmod: CATALOGUE_UPDATED, changefreq: 'monthly', priority: '0.6' })),
-  ...['/wishlists/', '/about/', '/shops/', '/partners/', '/help/', '/privacy/', '/terms/'].map((url) => ({
+  ...['/popular/', '/wishlists/', '/about/', '/shops/', '/partners/', '/help/', '/privacy/', '/terms/'].map((url) => ({
     url, lastmod: CATALOGUE_UPDATED, changefreq: 'yearly', priority: '0.3',
   })),
 ];
@@ -99,6 +99,7 @@ Prices are in Indian rupees. Content last updated ${latestUpdate}. We run Create
 ## Gift finder
 
 - [Find a gift](${BASE_URL}/find/): accepts a brief in the URL, for example ${BASE_URL}/find/?for=unique-gifts-for-parents&occasion=unique-diwali-gifts&budget=1000
+- [Popular gifts](${BASE_URL}/popular/): ranked by what shoppers pressed or wished for in the last 30 days, by occasion, person and type
 - [Make a gift wishlist](${BASE_URL}/wishlists/): free, no account, takes links from any shop, and friends can mark what they are getting
 - [All data as JSON](${BASE_URL}/gifts.json): products, gift ideas and concepts
 

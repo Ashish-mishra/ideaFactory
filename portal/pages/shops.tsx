@@ -39,6 +39,7 @@ export default function ShopsPage() {
           <li>If you need it within a week, we leave out pre-orders and made-to-order gifts.</li>
           <li>Our own gifts appear in their own section, labelled as ours. They don&apos;t get mixed into the other results.</li>
           <li>Listed shops add their own gifts. We check each gift, and each change to it, before it appears.</li>
+          <li>The <Link href="/popular/">popular gifts</Link> lists, and sorting by popularity, count link presses and wishlist adds from shoppers. Gifts need at least 5 to be ranked.</li>
           <li>No shop can pay to move up the list.</li>
         </ul>
         <h2>What we don&apos;t do</h2>

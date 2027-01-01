@@ -13,6 +13,8 @@ export interface Product {
   categories: string[];
   /** Occasion page slugs this product genuinely suits. */
   occasions: string[];
+  /** Interests it matches (ids from lib/intent.ts). */
+  likes: string[];
   /** Short facts for the product page. Only list what the shop page confirms. */
   facts: { label: string; value: string }[];
   brand: Brand;
@@ -33,6 +35,7 @@ export const products: Product[] = [
     originalPrice: '₹1,199',
     categories: ['personalized', 'trending', 'under-1000'],
     occasions: ['unique-gifts-for-him', 'unique-gifts-for-her', 'unique-gifts-for-wife', 'unique-gifts-for-girlfriend', 'unique-gifts-for-parents', 'unique-gifts-for-grandparents', 'unique-gifts-for-teacher', 'unique-gifts-for-birthday', 'unique-anniversary-gifts', 'unique-wedding-gifts', 'unique-diwali-gifts', 'unique-rakhi-gifts', 'personalized-gifts'],
+    likes: ['music', 'home'],
     facts: [
       { label: 'You add', value: 'A photo, a song and a short message' },
       { label: 'Size', value: '8 × 8 cm, UV printed' },
@@ -57,6 +60,7 @@ export const products: Product[] = [
     originalPrice: '₹4,999',
     categories: ['for-kids', 'premium', 'pre-order'],
     occasions: ['unique-gifts-for-kids', 'unique-gifts-for-birthday', 'unique-diwali-gifts', 'unique-rakhi-gifts'],
+    likes: ['learning', 'books'],
     facts: [
       { label: 'Ages', value: '3 to 8' },
       { label: 'In the box', value: 'The cube, 10 Panchatantra story figurines and a USB-C charging cable' },
