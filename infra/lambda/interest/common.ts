@@ -60,10 +60,10 @@ export async function alertOwner(subject: string, message: string) {
   }
 }
 
-export function parseBody(event: APIGatewayProxyEventV2): Record<string, unknown> | null {
+export function parseBody(event: APIGatewayProxyEventV2, max = 4000): Record<string, unknown> | null {
   try {
     const raw = event.isBase64Encoded ? Buffer.from(event.body ?? "", "base64").toString("utf8") : event.body ?? "";
-    const body = raw.length < 4000 ? JSON.parse(raw) : null;
+    const body = raw.length < max ? JSON.parse(raw) : null;
     return body && typeof body === "object" ? body : null;
   } catch {
     return null;

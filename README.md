@@ -14,6 +14,7 @@ A gift discovery site for India. Visitors describe who a gift is for, and we rou
 | `/<occasion>/` | 16 editorial gift guides |
 | `/occasions/` | Gifting dates and a calendar reminder download |
 | `/saved/` | Saved gifts and shareable wishlists (`?list=`) |
+| `/wishlists/`, `/wishlists/edit/#<id>.<key>`, `/wishlist/?id=` | Make, edit (private link) and view a public wishlist |
 | `/shops/` | Every shop we link to, who runs it, whether we are paid, how we choose |
 | `/partners/` | Shops apply to be listed |
 | `/shop-account/` | Approved shops sign in, add gifts and see their own numbers |
@@ -72,6 +73,12 @@ aws ssm put-parameter --type SecureString --name /ideafactory/insights-token --v
 ```
 
 Demand is kept as daily totals (`pk = STAT#<date>`) for 400 days, with no visitor records.
+
+### Wishlists
+
+No accounts. Creating a list returns an id for the public link and a key for the private editing link. Only a hash of the key is stored, so a lost key can't be recovered. Friends' marks are stored without names. Lists expire 400 days after the last change. Visitors can report a list, which emails you once, and you can delete it at `/insights/`.
+
+Code: `infra/lambda/interest/wishlists.ts`. Records: `WISHLIST#<id>` and `REPORT`.
 
 ### Shop accounts
 

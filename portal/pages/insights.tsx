@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Seo from '@/components/Seo';
+import OwnerReports from '@/components/OwnerReports';
 import OwnerShops, { type ShopData } from '@/components/OwnerShops';
 import { giftIdeas } from '@/data/giftIdeas';
 import { merchantById } from '@/data/merchants';
@@ -19,7 +20,7 @@ interface Report {
 const person = (s: string) => tagBySlug(s)?.label ?? (s || 'Anyone');
 const occasion = (s: string) => tagBySlug(s)?.label ?? (s || 'Any occasion');
 /** Names of listed shops and their gifts, filled in once the shop data loads. */
-const listed: Record<string, string> = {};
+const listed: Record<string, string> = { other: 'Another website', 'wishlist-link': 'link added to a wishlist' };
 const shop = (s: string) => merchantById(s)?.name ?? listed[s] ?? s;
 const item = (s: string) => giftIdeas.find((g) => g.id === s)?.name ?? giftById(`p:${s}`)?.name ?? listed[s] ?? s;
 const brief = (k: string) => {
@@ -114,9 +115,10 @@ export default function InsightsPage() {
               <button type="button" onClick={() => { sessionStorage.removeItem('ui_insights'); setReport(null); setKey(''); }} className="link px-2 py-2.5">Lock</button>
             </div>
             <p className="mt-8 max-w-3xl text-xl" role="status">
-              In the last {report.days} days you had: gift briefs <strong>{total('brief')}</strong>, searches <strong>{total('search')}</strong>, shop link presses <strong>{total('click')}</strong>.
+              In the last {report.days} days you had: gift briefs <strong>{total('brief')}</strong>, searches <strong>{total('search')}</strong>, shop link presses <strong>{total('click')}</strong>, new wishlists <strong>{total('wishlist')}</strong>.
             </p>
             <OwnerShops accessKey={key} onData={names} />
+            <OwnerReports accessKey={key} />
             <h2 className="h-section mt-16">Demand</h2>
             <div className="mt-6 grid gap-x-14 gap-y-12 lg:grid-cols-2">
               {tables.map((t) => (

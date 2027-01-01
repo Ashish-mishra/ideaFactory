@@ -7,5 +7,6 @@ export const helpFaq = [
   { q: 'What does pre-order mean?', a: 'The gift is open for orders before it ships. Check the expected dispatch date on the shop page before you pay, especially if you need it for a particular day.' },
   { q: 'How long does delivery take?', a: 'The Musical Photo Fridge Magnet takes 3 to 5 days in Delhi NCR and 5 to 7 days across India. For other gifts, check the shop page. Allow extra time around festivals.' },
   { q: 'Who do I contact about an order?', a: 'Contact the shop you ordered from, CreateMyGift or BoxTales. Orders, returns and refunds are handled there.' },
-  { q: 'Where are my saved gifts kept?', a: "In this browser, on this device. They don't follow you to another phone or computer, but you can share your list as a link." },
+  { q: 'Can I make a wishlist and share it?', a: "Yes. Open Make a wishlist, give it a name, and add gifts from this site or any other shop. You share one link, and friends can mark what they're getting so nobody buys it twice. You don't need an account." },
+  { q: 'Where are my saved gifts kept?', a: "In this browser, on this device. They don't follow you to another phone or computer, but you can turn them into a wishlist that does." },
 ];

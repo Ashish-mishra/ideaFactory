@@ -137,6 +137,31 @@ export class InterestStack extends cdk.Stack {
       })
     );
 
+    // Public wishlists: no account, edited with a private link
+    const wishFn = new nodejs.NodejsFunction(this, "WishlistsFn", {
+      entry: path.join(__dirname, "..", "lambda", "interest", "wishlists.ts"),
+      runtime: lambda.Runtime.NODEJS_20_X,
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(10),
+      architecture: lambda.Architecture.ARM_64,
+      environment: {
+        INTEREST_TABLE: table.tableName,
+        ALERT_TOPIC_ARN: topic.topicArn,
+        INSIGHTS_TOKEN_PARAM: tokenParam,
+        ALLOWED_ORIGINS: "https://uniqueideas.in,http://localhost:3100",
+        IP_SALT: process.env.IP_SALT ?? "idf-default-salt-change-me",
+      },
+      bundling: { minify: true, sourceMap: false, externalModules: ["@aws-sdk/*"] },
+    });
+    table.grantReadWriteData(wishFn);
+    topic.grantPublish(wishFn);
+    wishFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["ssm:GetParameter"],
+        resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${tokenParam}`],
+      })
+    );
+
     topic.grantPublish(fn);
     fn.addToRolePolicy(
       new iam.PolicyStatement({
@@ -176,6 +201,11 @@ export class InterestStack extends cdk.Stack {
     api.addRoutes({ path: "/shop/me", methods: [apigw.HttpMethod.GET], integration: shops, authorizer: shopSignIn });
     for (const route of ["/shop/listing", "/shop/listing/delete"]) {
       api.addRoutes({ path: route, methods: [apigw.HttpMethod.POST], integration: shops, authorizer: shopSignIn });
+    }
+
+    const wishlists = new integrations.HttpLambdaIntegration("WishlistsIntegration", wishFn);
+    for (const route of ["/wishlist", "/owner/wishlists"]) {
+      api.addRoutes({ path: route, methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST], integration: wishlists });
     }
 
     new cdk.CfnOutput(this, "InterestApiUrl", { value: api.apiEndpoint });

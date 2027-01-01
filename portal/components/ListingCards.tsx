@@ -1,4 +1,6 @@
 import React from 'react';
+import SaveButton from '@/components/SaveButton';
+import { listingRef } from '@/lib/giftRefs';
 import ShopLink from '@/components/ShopLink';
 import { rupeeText, type ListedShop, type Listing } from '@/lib/listings';
 import type { Routed } from '@/lib/intent';
@@ -11,7 +13,7 @@ export default function ListingCards({ items, shops, heading: H = 'h3' }: { item
         const shop = shops.find((s) => s.id === g.shop);
         return (
           <li key={`${g.shop}-${g.id}`} className="flex flex-col rounded-art bg-wash p-6">
-            <p className="text-sm text-ink-soft">{shop?.name}</p>
+            <div className="flex items-start justify-between gap-3"><p className="text-sm text-ink-soft">{shop?.name}</p><div className="-mr-2 -mt-3"><SaveButton id={listingRef(g)} name={g.name} /></div></div>
             <H className="mt-1 text-xl leading-tight [overflow-wrap:anywhere]">{g.name}</H>
             <p className="mt-2 text-ink-soft [overflow-wrap:anywhere]">{g.why}</p>
             {reason && <p className="mt-2 text-sm font-semibold text-leaf">{reason}</p>}

@@ -24,6 +24,7 @@ export default function Footer() {
           <li><Link href="/gifts/">All gifts</Link></li>
           <li><Link href="/ideas/">Vote for next</Link></li>
           <li><Link href="/occasions/">Gifting dates</Link></li>
+          <li><Link href="/wishlists/">Make a wishlist</Link></li>
           <li><Link href="/saved/">Saved gifts</Link></li>
         </Column>
         <Column title="About">

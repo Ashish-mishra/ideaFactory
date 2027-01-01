@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import SaveButton from '@/components/SaveButton';
 import ShopLink from '@/components/ShopLink';
 import { merchantById, merchants } from '@/data/merchants';
 import { ideaUrl, type Routed } from '@/lib/intent';
@@ -11,7 +12,7 @@ export function IdeaRoutes({ ideas, budget = '', heading: H = 'h3' }: { ideas: R
     <ul className="grid gap-x-12 border-t border-line md:grid-cols-2">
       {ideas.map(({ item, reason }) => (
         <li key={item.id} className="flex flex-col border-b border-line py-6">
-          <H className="text-xl">{item.name}</H>
+          <div className="flex items-start justify-between gap-3"><H className="text-xl">{item.name}</H><div className="-mt-2"><SaveButton id={`g:${item.id}`} name={item.name} /></div></div>
           <p className="mt-1.5 text-ink-soft">{item.why}</p>
           {reason && <p className="mt-1.5 text-sm font-semibold text-leaf">{reason}</p>}
           <p className="mt-auto flex flex-wrap gap-x-5 pt-2">
