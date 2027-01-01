@@ -32,9 +32,11 @@ export const products: Product[] = [
     occasions: ['unique-gifts-for-him', 'unique-gifts-for-her', 'unique-gifts-for-wife', 'unique-gifts-for-girlfriend', 'unique-gifts-for-parents', 'unique-gifts-for-grandparents', 'unique-gifts-for-teacher', 'unique-gifts-for-birthday', 'unique-anniversary-gifts', 'unique-wedding-gifts', 'unique-diwali-gifts', 'unique-rakhi-gifts', 'personalized-gifts'],
     facts: [
       { label: 'You add', value: 'A photo, a song and a short message' },
-      { label: 'Plays from', value: 'A built-in speaker' },
+      { label: 'Size', value: '8 × 8 cm, UV printed' },
+      { label: 'Plays from', value: 'A built-in speaker with a play button. About 2 hours per USB-C charge' },
       { label: 'Also includes', value: 'A Spotify QR code anyone can scan' },
-      { label: 'Goes on', value: 'The fridge, or any magnetic surface' },
+      { label: 'Change the song', value: 'Plug it into a computer and replace the audio file' },
+      { label: 'Delivery', value: 'Free. 3 to 5 days in Delhi NCR, 5 to 7 days across India' },
     ],
     brand: 'createmygift',
     url: 'https://createmygift.in/musical-photo-fridge-magnet/',
@@ -46,16 +48,18 @@ export const products: Product[] = [
     tagline: 'Screen-free stories that spark imagination and build cultural roots.',
     description:
       'Place a 3D figurine on the magical cube and watch Panchatantra tales come alive with rich audio and LED animations. No screens, no Wi-Fi — just pure storytelling magic for ages 3–8.',
-    image: 'https://boxtales.in/images/products/kids-hero.webp',
+    image: '/images/boxtales-kids.webp',
     price: '₹3,499',
     originalPrice: '₹4,999',
     categories: ['for-kids', 'premium', 'pre-order'],
     occasions: ['unique-gifts-for-kids', 'unique-gifts-for-birthday', 'unique-diwali-gifts', 'unique-rakhi-gifts'],
     facts: [
       { label: 'Ages', value: '3 to 8' },
-      { label: 'Stories', value: 'Panchatantra tales' },
-      { label: 'How it starts', value: 'Place a 3D figurine on the cube' },
-      { label: 'Needs', value: 'No screen and no Wi-Fi' },
+      { label: 'In the box', value: 'The cube, 10 Panchatantra story figurines and a USB-C charging cable' },
+      { label: 'How it starts', value: 'Place a figurine on top. Stories play without Wi-Fi' },
+      { label: 'Family voices', value: 'Grandparents can record stories in their own voice' },
+      { label: 'At bedtime', value: 'A built-in amber night light' },
+      { label: 'Delivery', value: 'Free across India' },
     ],
     brand: 'boxtales',
     url: 'https://boxtales.in/products/kids',
@@ -63,13 +67,14 @@ export const products: Product[] = [
   },
 ];
 
-export const brandConfig: Record<Brand, { label: string; color: string; bg: string; textColor: string; siteUrl: string; about: string }> = {
+export const brandConfig: Record<Brand, { label: string; color: string; bg: string; textColor: string; siteUrl: string; contactUrl: string; about: string }> = {
   createmygift: {
     label: 'CreateMyGift',
     color: '#f2b90d',
     bg: '#fffbeb',
     textColor: '#78520a',
     siteUrl: 'https://createmygift.in',
+    contactUrl: 'https://createmygift.in/contact/',
     about: 'Personalised keepsakes, designed and shipped from Greater Noida.',
   },
   boxtales: {
@@ -78,6 +83,7 @@ export const brandConfig: Record<Brand, { label: string; color: string; bg: stri
     bg: '#fff5f0',
     textColor: '#7a2e0e',
     siteUrl: 'https://boxtales.in',
+    contactUrl: 'https://boxtales.in/contact/',
     about: 'Screen-free story boxes and gifts you can hear.',
   },
 };

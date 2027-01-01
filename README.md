@@ -38,10 +38,9 @@ npm run typecheck && npm run build         # static export in portal/out
 | Build variable | Effect |
 |---|---|
 | `NEXT_PUBLIC_INTEREST_API` | `InterestApiUrl` output of `IdfInterestStack`. The notify-me and suggest-a-gift forms are hidden without it |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Optional public support number, e.g. `91XXXXXXXXXX`. Shows a WhatsApp button on the help page |
 | `NEXT_PUBLIC_VOTES_API` | Optional override for the votes API |
 
-The deploy workflow and scripts read both API URLs from CloudFormation. For the support number in CI, set a repository variable named `WHATSAPP_NUMBER`.
+The deploy workflow and scripts read both API URLs from CloudFormation.
 
 ## Infrastructure
 

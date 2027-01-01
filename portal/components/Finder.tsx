@@ -27,7 +27,7 @@ export default function Finder() {
   return (
     <section aria-label="Gift finder">
       <div className="bg-marigold pb-44 pt-10 sm:pb-52 sm:pt-16">
-        <div className="wrap font-bold leading-[1.38] tracking-[-0.02em] [font-size:clamp(1.9rem,4.7vw,3.75rem)] [font-stretch:122%]">
+        <div className="wrap font-bold leading-[1.38] tracking-[-0.02em] [font-size:clamp(1.62rem,4.7vw,3.75rem)] [font-stretch:122%]">
           <h1 className="inline [font:inherit] [font-stretch:inherit]">Find a unique gift</h1>{' '}
           <span className="sm:whitespace-nowrap">for{' '}
             <Blank label="Who is it for?" value={who} onChange={setWho}>
