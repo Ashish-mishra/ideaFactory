@@ -117,17 +117,61 @@ async function notifyOwner(ideaName: string, phone: string, total: number): Prom
   }
 }
 
+/** Counts this request against the per-IP, per-minute limit shared by both forms. */
+async function overLimit(event: APIGatewayProxyEventV2): Promise<boolean> {
+  const now = Math.floor(Date.now() / 1000);
+  const rate = await ddb.send(
+    new UpdateCommand({
+      TableName: TABLE,
+      Key: { pk: `RATE#${hashIp(event.requestContext.http.sourceIp)}#${Math.floor(now / RATE_WINDOW_S)}`, sk: "#" },
+      UpdateExpression: "ADD hits :one SET #ttl = :ttl",
+      ExpressionAttributeNames: { "#ttl": "ttl" },
+      ExpressionAttributeValues: { ":one": 1, ":ttl": now + RATE_WINDOW_S * 3 },
+      ReturnValues: "UPDATED_NEW",
+    })
+  );
+  return Number(rate.Attributes?.hits ?? 0) > MAX_PER_WINDOW;
+}
+
+/** "What should we make?" form. Stored under SUGGESTION and emailed to the owner. */
+async function saveSuggestion(event: APIGatewayProxyEventV2, raw: unknown): Promise<APIGatewayProxyResultV2> {
+  const idea = (typeof raw === "string" ? raw : "").replace(/\s+/g, " ").trim().slice(0, 500);
+  if (idea.length < 10) return json(event, 400, { error: "describe your idea in a few more words" });
+  if (await overLimit(event)) return json(event, 429, { error: "too many requests" });
+
+  const createdAt = new Date().toISOString();
+  await ddb.send(
+    new PutCommand({ TableName: TABLE, Item: { pk: "SUGGESTION", sk: `${createdAt}#${crypto.randomUUID()}`, idea, createdAt } })
+  );
+  if (!DRY_RUN && ALERT_TOPIC_ARN) {
+    try {
+      await sns.send(
+        new PublishCommand({
+          TopicArn: ALERT_TOPIC_ARN,
+          Subject: "New gift suggestion",
+          Message: `A visitor suggested a gift:\n\n${idea}\n\nSent from uniqueideas.in`,
+        })
+      );
+    } catch (e) {
+      console.error("suggestion alert error", (e as Error).message); // already stored, so the visitor still sees success
+    }
+  }
+  return json(event, 200, { ok: true });
+}
+
 export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
   const method = event.requestContext.http.method;
   if (method === "OPTIONS") return { statusCode: 204, headers: cors(event), body: "" };
-  if (method !== "POST" || !event.rawPath.endsWith("/interest")) return json(event, 404, { error: "not found" });
+  const isSuggestion = event.rawPath.endsWith("/suggest");
+  if (method !== "POST" || !(isSuggestion || event.rawPath.endsWith("/interest"))) return json(event, 404, { error: "not found" });
 
-  let body: { slug?: string; name?: string; phone?: string; consent?: boolean };
+  let body: { slug?: string; name?: string; phone?: string; consent?: boolean; idea?: string };
   try {
     body = JSON.parse(event.body ?? "{}");
   } catch {
     return json(event, 400, { error: "invalid JSON" });
   }
+  if (isSuggestion) return saveSuggestion(event, body?.idea);
 
   const slug = String(body.slug ?? "").slice(0, 80);
   if (!/^[a-z0-9-]{3,80}$/.test(slug)) return json(event, 400, { error: "bad slug" });
@@ -135,19 +179,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   const phone = normalisePhone(body.phone ?? "");
   if (!phone) return json(event, 400, { error: "enter a valid 10-digit mobile number" });
 
-  // rate limit per IP per minute
-  const ip = event.requestContext.http.sourceIp;
-  const rate = await ddb.send(
-    new UpdateCommand({
-      TableName: TABLE,
-      Key: { pk: `RATE#${hashIp(ip)}#${Math.floor(Date.now() / 1000 / RATE_WINDOW_S)}`, sk: "#" },
-      UpdateExpression: "ADD hits :one SET #ttl = :ttl",
-      ExpressionAttributeNames: { "#ttl": "ttl" },
-      ExpressionAttributeValues: { ":one": 1, ":ttl": Math.floor(Date.now() / 1000) + RATE_WINDOW_S * 3 },
-      ReturnValues: "UPDATED_NEW",
-    })
-  );
-  if (Number(rate.Attributes?.hits ?? 0) > MAX_PER_WINDOW) return json(event, 429, { error: "too many requests" });
+  if (await overLimit(event)) return json(event, 429, { error: "too many requests" });
 
   // store; duplicate (same number + same idea) is accepted silently and not re-alerted
   let isNew = true;

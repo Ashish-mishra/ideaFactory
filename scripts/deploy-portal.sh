@@ -48,6 +48,23 @@ if [ -z "$NEXT_PUBLIC_VOTES_API" ]; then
 fi
 export NEXT_PUBLIC_VOTES_API
 
+NEXT_PUBLIC_INTEREST_API=${NEXT_PUBLIC_INTEREST_API:-$(aws cloudformation describe-stacks \
+  --stack-name IdfInterestStack \
+  --profile "$AWS_PROFILE" \
+  --region "$REGION" \
+  --query "Stacks[0].Outputs[?OutputKey=='InterestApiUrl'].OutputValue" \
+  --output text 2>/dev/null || echo "")}
+export NEXT_PUBLIC_INTEREST_API
+[ -n "$NEXT_PUBLIC_INTEREST_API" ] || echo "! IdfInterestStack output not found: notify-me and suggestion forms will be hidden"
+
+NEXT_PUBLIC_SHOP_CLIENT_ID=${NEXT_PUBLIC_SHOP_CLIENT_ID:-$(aws cloudformation describe-stacks \
+  --stack-name IdfInterestStack \
+  --profile "$AWS_PROFILE" \
+  --region "$REGION" \
+  --query "Stacks[0].Outputs[?OutputKey=='ShopClientId'].OutputValue" \
+  --output text 2>/dev/null || echo "")}
+export NEXT_PUBLIC_SHOP_CLIENT_ID
+
 echo "  bucket:     $BUCKET"
 echo "  dist id:    $DIST_ID"
 echo "  votes api:  ${NEXT_PUBLIC_VOTES_API:-<unset — voting disabled>}"

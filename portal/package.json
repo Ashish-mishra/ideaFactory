@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/anek-latin": "^6.0.3",
     "next": "^15.5.12",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"

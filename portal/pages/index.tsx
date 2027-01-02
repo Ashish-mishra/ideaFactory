@@ -1,118 +1,125 @@
 import React from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
-import ProductShowcase from '@/components/ProductShowcase';
-import IdeasShowcase from '@/components/IdeasShowcase';
-import { products } from '@/data/products';
-import { ideas } from '@/data/ideas';
-import { occasionPages } from '@/lib/occasionPages';
+import Seo from '@/components/Seo';
+import ShopLink from '@/components/ShopLink';
+import Finder from '@/components/Finder';
+import GiftPicture from '@/components/GiftPicture';
+import { GiftGrid } from '@/components/GiftCard';
+import GiftDates from '@/components/GiftDates';
+import SuggestForm from '@/components/SuggestForm';
+import Faq from '@/components/Faq';
+import { brandConfig, products } from '@/data/products';
+import { giftById, gifts, voteKey } from '@/lib/catalogue';
+import { events, people } from '@/lib/occasions';
+import { helpFaq } from '@/lib/help';
+import { organizationSchema, productSchema } from '@/lib/schema';
+import { SITE_NAME, SITE_URL, shopUrl } from '@/lib/site';
+import { useStore } from '@/lib/store';
 
 const TITLE = 'Unique Gift Ideas India — Available Now & Coming Next';
 const DESCRIPTION =
   'Unique gift ideas for every occasion: personalised keepsakes you can order today, plus new concepts we are building next. Vote for the ones you want.';
-const OG_IMAGE = 'https://uniqueideas.in/images/og-image.jpg';
-const CANONICAL = 'https://uniqueideas.in/';
 
 const schema = [
+  { '@context': 'https://schema.org', ...organizationSchema },
   {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'UniqueIdeas.in',
-    url: CANONICAL,
-    description: DESCRIPTION,
+    '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/`, description: DESCRIPTION,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${CANONICAL}?q={search_term_string}`,
+      target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/gifts/?q={search_term_string}` },
       'query-input': 'required name=search_term_string',
     },
   },
   {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Unique Gifting Ideas',
-    description: 'Curated unique gift ideas handpicked from top Indian gift brands.',
-    url: CANONICAL,
-    itemListElement: products.map((p, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'Product',
-        name: p.title,
-        description: p.tagline,
-        image: p.image.startsWith('http') ? p.image : `https://uniqueideas.in${p.image}`,
-        offers: {
-          '@type': 'Offer',
-          priceCurrency: 'INR',
-          price: p.price.replace('₹', '').replace(',', ''),
-          availability: p.badge === 'Pre-Order'
-            ? 'https://schema.org/PreOrder'
-            : 'https://schema.org/InStock',
-          url: p.url,
-        },
-      },
-    })),
+    '@context': 'https://schema.org', '@type': 'ItemList', name: 'Unique gifts to order now', url: `${SITE_URL}/`,
+    itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: productSchema(p) })),
   },
 ];
 
+const steps = [
+  { title: 'You vote', body: "Press “I'd buy this” on any concept. There's no account and nothing to pay." },
+  { title: 'We make the favourites', body: 'The concepts with the most votes get built first.' },
+  { title: 'You order it', body: 'Finished gifts go on sale at CreateMyGift or BoxTales.' },
+];
+
 export default function HomePage() {
+  const { counts } = useStore();
+  const wanted = gifts.filter((g) => g.kind === 'idea')
+    .sort((a, b) => (counts[voteKey(b.slug)] ?? 0) - (counts[voteKey(a.slug)] ?? 0)).slice(0, 6);
+
   return (
     <>
-      <Head>
-        <title>{TITLE}</title>
-        <meta name="description" content={DESCRIPTION} />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={CANONICAL} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={CANONICAL} />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={DESCRIPTION} />
-        <meta property="og:site_name" content="UniqueIdeas.in" />
-        <meta property="og:image" content={OG_IMAGE} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={TITLE} />
-        <meta name="twitter:description" content={DESCRIPTION} />
-        <meta name="twitter:image" content={OG_IMAGE} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      </Head>
+      <Seo title={TITLE} description={DESCRIPTION} path="/" schema={schema} />
+      <Finder />
 
-      <section className="pt-[65px] bg-[#f2efe8] border-b border-[#e8e2d6]">
-        <div className="max-w-5xl mx-auto px-6 py-20 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#a09880] mb-4">UniqueIdeas.in</p>
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-[#1a1710] leading-tight mb-5">
-            Unique gifts you can order today, and the ones coming next
-          </h1>
-          <p className="text-lg text-[#5a5648] max-w-2xl mx-auto leading-relaxed">
-            We make personalised keepsakes you can order now. We're also building new gifts, and you can vote for the ones you'd like us to make next.
-          </p>
-        </div>
-      </section>
-      <ProductShowcase />
-      <IdeasShowcase />
-
-      {/* Occasion links — internal linking for SEO + user navigation */}
-      <section className="max-w-5xl mx-auto px-6 pb-16">
-        <div className="text-center mb-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#a09880] mb-3">Browse by occasion</p>
-          <h2 className="text-3xl font-extrabold text-[#1a1710]">Find the perfect gift for</h2>
-        </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {occasionPages.map((page) => (
-            <Link
-              key={page.slug}
-              href={`/${page.slug}/`}
-              className="px-5 py-2.5 rounded-full border border-[#e8e2d6] bg-white text-sm font-semibold text-[#5a5648] hover:border-[#1a1710] hover:text-[#1a1710] transition-all hover:-translate-y-0.5"
-            >
-              {page.h1}
-            </Link>
+      <section className="wrap mt-24">
+        <h2 className="h-section">Order now</h2>
+        <p className="mt-2 max-w-xl text-ink-soft">Made by us and shipped across India. Need something else? <Link href="/find/" className="link">Search other shops too</Link>.</p>
+        <div className="mt-8 space-y-8">
+          {products.map((p, i) => (
+            <article key={p.id} className="grid overflow-hidden rounded-art bg-wash md:grid-cols-2">
+              <Link href={`/gifts/${p.id}/`} tabIndex={-1} aria-hidden="true" className={`block aspect-[4/3] md:aspect-auto md:h-[26rem] ${i % 2 ? 'md:order-2' : ''}`}>
+                <GiftPicture gift={giftById(`p:${p.id}`)!} />
+              </Link>
+              <div className="flex flex-col items-start justify-center p-6 sm:p-10 lg:p-14">
+                <h3 className="text-3xl"><Link href={`/gifts/${p.id}/`} className="hover:text-rani">{p.title}</Link></h3>
+                <p className="mt-3 text-ink-soft">{p.description}</p>
+                <p className="mt-5 flex items-center gap-3"><span className="tag text-xl [--hole:var(--color-wash)]">{p.price}</span>{p.originalPrice && <s className="text-ink-soft">{p.originalPrice}</s>}</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <ShopLink shop={p.brand} item={p.id} href={shopUrl(p.url, `home-${p.id}`)} className="btn btn-rani">
+                    {p.badge === 'Pre-Order' ? 'Pre-order' : 'Buy'} at {brandConfig[p.brand].label}
+                  </ShopLink>
+                  <Link href={`/gifts/${p.id}/`} className="btn btn-line">See details</Link>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </section>
 
+      <section className="wrap mt-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="h-section">Decide what we make next</h2>
+            <p className="mt-2 max-w-xl text-ink-soft">These are concepts, not on sale yet. The most wanted come first.</p>
+          </div>
+          <Link href="/ideas/" className="btn btn-line">See all {gifts.filter((g) => g.kind === 'idea').length} concepts</Link>
+        </div>
+        <div className="mt-8"><GiftGrid gifts={wanted} /></div>
+        <ol className="mt-14 grid gap-8 border-t border-line pt-8 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex gap-4">
+              <span className="text-3xl font-bold leading-none text-rani [font-stretch:118%]">{i + 1}</span>
+              <div><h3 className="text-xl">{s.title}</h3><p className="mt-1 text-ink-soft">{s.body}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="wrap mt-24">
+        <h2 className="h-section mb-8">Coming up</h2>
+        <GiftDates />
+      </section>
+
+      <section className="wrap mt-24">
+        <h2 className="h-section">Gift guides</h2>
+        <p className="mt-2 max-w-xl text-ink-soft">How to choose well, including ideas that cost nothing.</p>
+        <ul className="mt-8 grid grid-cols-2 gap-x-6 border-t border-line sm:grid-cols-3 lg:grid-cols-4">
+          {[...people, ...events].map((t) => (
+            <li key={t.slug} className="border-b border-line">
+              <Link href={`/${t.slug}/`} className="block py-4 text-lg font-bold hover:text-rani sm:text-xl">{t.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <SuggestForm />
+
+      <section className="wrap mt-24">
+        <h2 className="h-section mb-6">Questions</h2>
+        <Faq items={helpFaq.slice(0, 5)} />
+        <Link href="/help/" className="link mt-5 inline-block">More help</Link>
+      </section>
     </>
   );
 }

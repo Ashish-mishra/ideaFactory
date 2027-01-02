@@ -19,6 +19,22 @@ echo "📍 Running from: $(pwd)"
 
 # ── 1. Build ──────────────────────────────────────────────────────────────────
 echo ""
+NEXT_PUBLIC_INTEREST_API=${NEXT_PUBLIC_INTEREST_API:-$(aws cloudformation describe-stacks \
+  --stack-name IdfInterestStack \
+  --profile "$AWS_PROFILE" \
+  --region ap-south-1 \
+  --query "Stacks[0].Outputs[?OutputKey=='InterestApiUrl'].OutputValue" \
+  --output text 2>/dev/null || echo "")}
+export NEXT_PUBLIC_INTEREST_API
+[ -n "$NEXT_PUBLIC_INTEREST_API" ] || echo "! IdfInterestStack output not found: notify-me and suggestion forms will be hidden"
+
+NEXT_PUBLIC_SHOP_CLIENT_ID=${NEXT_PUBLIC_SHOP_CLIENT_ID:-$(aws cloudformation describe-stacks \
+  --stack-name IdfInterestStack \
+  --profile "$AWS_PROFILE" \
+  --region ap-south-1 \
+  --query "Stacks[0].Outputs[?OutputKey=='ShopClientId'].OutputValue" \
+  --output text 2>/dev/null || echo "")}
+export NEXT_PUBLIC_SHOP_CLIENT_ID
 echo "🏗️  Building (next build)..."
 npm run build
 echo "✅ Build complete. Output in: out/"

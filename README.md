@@ -1,100 +1,106 @@
-# ideaFactory
+# ideaFactory (UniqueIdeas.in)
 
-One India-viable startup idea, generated daily. Scored by a 100-point rubric. Ranked by your upvotes.
+A gift discovery site for India. Visitors describe who a gift is for, and we route them to shops that sell something suitable: our own (CreateMyGift and BoxTales) and others. We also publish concepts that visitors vote on, so we know what to make next.
 
-Each morning a Claude Code `/schedule` trigger scans fresh trend signals from Play Store, Product Hunt, Kickstarter, YC and a16z, drafts three candidate startups fit for a 1-5 person Indian team with ≤ ₹20 lakh capex, scores them, and publishes the winner (score ≥ 70) to this repo. A static Next.js portal on S3 + CloudFront renders them into an animated leaderboard, and a tiny API Gateway + Lambda + DynamoDB backend handles upvotes.
+## What's on the site
 
-## Repo layout
+| Page | Purpose |
+|---|---|
+| `/` | Gift finder, products on sale, most wanted concepts, gifting dates |
+| `/find/` | Takes a brief (person, occasion, budget, timing, interests) and routes it to shops. The brief lives in the URL |
+| `/gifts/` | Everything, with search and filters kept in the URL |
+| `/gifts/<id>/` | A product on sale, linking to the shop that sells it |
+| `/ideas/`, `/ideas/<slug>/` | Concepts: vote, get notified on WhatsApp, share |
+| `/<occasion>/` | 16 editorial gift guides |
+| `/occasions/` | Gifting dates and a calendar reminder download |
+| `/saved/` | Saved gifts and shareable wishlists (`?list=`) |
+| `/popular/` | Gifts ranked by shopper activity, by occasion, person and type. Shows labelled picks until there is enough data |
+| `/wishlists/`, `/wishlists/edit/#<id>.<key>`, `/wishlist/?id=` | Make, edit (private link) and view a public wishlist |
+| `/shops/` | Every shop we link to, who runs it, whether we are paid, how we choose |
+| `/partners/` | Shops apply to be listed |
+| `/shop-account/` | Approved shops sign in, add gifts and see their own numbers |
+| `/insights/` | Owner only: approve shops and their gifts, and see briefs, unmet demand, searches and clicks. Needs the access key |
+| `/llms.txt`, `/gifts.json` | The catalogue for AI assistants and other software, built from the same data |
+| `/about/`, `/help/`, `/privacy/`, `/terms/` | Information pages |
 
-```
-ideaFactory/
-├── ideas/                    # Daily-generated markdown, one idea per file
-├── generator/                # The brain
-│   ├── RUBRIC.md             # 100-point scoring framework + thresholds
-│   ├── IDEA_SCHEMA.md        # Frontmatter + body contract for every idea
-│   └── TRIGGER_PROMPT.md     # Paste into `/schedule` to create the daily cron
-├── portal/                   # Next.js 15 static export — UI + leaderboard
-│   ├── app/                  # App Router pages
-│   ├── components/           # Leaderboard, IdeaRow, VoteButton, ScoreBadge
-│   ├── lib/                  # Idea parsing, API client, fingerprint
-│   └── scripts/
-│       └── validate-ideas.mjs   # Fails CI if any idea breaks the schema
-├── infra/                    # AWS CDK (TypeScript, region ap-south-1)
-│   ├── bin/app.ts
-│   ├── lib/portal-stack.ts   # S3 + CloudFront with OAC
-│   ├── lib/votes-stack.ts    # DynamoDB + Lambda + HTTP API
-│   └── lambda/votes/index.ts
-├── scripts/
-│   └── deploy-portal.sh      # Build + s3 sync + CloudFront invalidation
-├── docs/
-│   └── SCHEDULE_SETUP.md     # How to wire the daily trigger
-└── .github/workflows/
-    └── deploy-portal.yml     # Auto-deploys portal on push to main
-```
+## Where to edit
 
-## Quickstart
+| To change | Edit |
+|---|---|
+| Products, prices, product facts | `portal/data/products.ts` |
+| Concepts | `portal/data/ideas.ts`, with an illustration in `portal/components/IdeaArt.tsx` |
+| Shops we route to | `portal/data/merchants.ts` |
+| Gift types sold at other shops | `portal/data/giftIdeas.ts` (the build fails on an unknown shop or tag) |
+| Matching rules | `portal/lib/intent.ts` |
+| Words the gift finder understands | `portal/lib/understand.ts` |
+| Direct answer at the top of each guide | `portal/lib/answers.ts` |
+| Gift guide text | `portal/lib/occasionPages.ts` |
+| Guide names in menus, festival dates | `portal/lib/occasions.ts` (add each new year's dates by hand) |
+| Help answers | `portal/lib/help.ts` |
+| Colours and type | `portal/styles/globals.css` |
 
-Prereqs: Node 22, AWS CLI configured with profile `giftshop` in `ap-south-1`, Claude Code CLI installed.
+The sitemap is generated on every build. Bump `CATALOGUE_UPDATED` in `portal/scripts/generate-sitemap.ts` when products or concepts change.
+
+## Run it
 
 ```bash
-# 1. Install
-cd infra && npm install && cd ..
-cd portal && npm install && cd ..
-
-# 2. Validate seed ideas
-cd portal && npm run validate && cd ..
-
-# 3. Run portal locally
-cd portal && npm run dev
-#  → http://localhost:3000  (voting disabled until API URL is set)
-
-# 4. Deploy AWS infra (one-time)
-cd infra
-npm run bootstrap
-npm run deploy:votes       # Get the API URL from CloudFormation outputs
-npm run deploy:portal
-cd ..
-
-# 5. Deploy the portal
-./scripts/deploy-portal.sh
-#  → Open the CloudFront domain printed by IdfPortalStack
-
-# 6. Set up the daily /schedule trigger
-#    See docs/SCHEDULE_SETUP.md
+cd portal && npm install && npm run dev    # http://localhost:3000
+npm run typecheck && npm run build         # static export in portal/out
 ```
 
-## How scoring works
+| Build variable | Effect |
+|---|---|
+| `NEXT_PUBLIC_INTEREST_API` | `InterestApiUrl` output of `IdfInterestStack`. Without it the forms are hidden, nothing is counted and `/insights/` is empty |
+| `NEXT_PUBLIC_SHOP_CLIENT_ID` | `ShopClientId` output of `IdfInterestStack`. Shop sign-in is unavailable without it |
+| `NEXT_PUBLIC_AMAZON_TAG` | Amazon Associates tag. Turns on the commission disclosure. In CI, set the repository variable `AMAZON_TAG` |
+| `NEXT_PUBLIC_VOTES_API` | Optional override for the votes API |
 
-Every candidate idea is graded on seven weighted dimensions:
+The deploy workflow and scripts read both API URLs from CloudFormation.
 
-| Dimension                 | Weight |
-|---------------------------|-------:|
-| Market size (India TAM)   |     20 |
-| Capital efficiency        |     15 |
-| Team feasibility (1-5)    |     10 |
-| Trend momentum (China/US) |     15 |
-| Moat & defensibility      |     15 |
-| Unit economics            |     15 |
-| Time-to-MVP               |     10 |
+## Infrastructure
 
-Publication requires: total ≥ **70**, no single dimension = 0, at least one cited source observed within the last 90 days. Full rubric + calibration examples in [`generator/RUBRIC.md`](generator/RUBRIC.md).
+AWS CDK in `infra/`, region `ap-south-1`: S3 and CloudFront (`IdfPortalStack`), votes (`IdfVotesStack`), notify-me and suggestions (`IdfInterestStack`), and the GitHub deploy role (`IdfGitHubOidcStack`).
 
-## Voting
+```bash
+cd infra && npm install
+ALERT_EMAIL=you@example.com IP_SALT=... npx cdk deploy IdfInterestStack IdfGitHubOidcStack --profile giftshop
+```
 
-Client stores a random UUID in `localStorage` as a fingerprint. Lambda hashes fingerprint + IP + slug into a single voter key, stored in DynamoDB. One vote per idea per device; toggling a vote is fine. Per-IP rate limit of 20 votes/minute. No CAPTCHA, no sign-in.
+Always pass `ALERT_EMAIL` and the same `IP_SALT` when deploying `IdfInterestStack`. Leaving out `ALERT_EMAIL` removes the email alert subscription.
 
-## Costs (steady state)
+Create the access key for `/insights/` once. Use a long random value and keep it out of the repo:
 
-| Component                     | Monthly   |
-|-------------------------------|----------:|
-| S3 + CloudFront (≤10GB/mo)    | ~₹10-40   |
-| Lambda (1k votes/day)         | free tier |
-| DynamoDB (on-demand, 1k/day)  | ~₹20-60   |
-| Claude Code `/schedule` quota | included  |
-| **Total**                     | ≤ ₹200/mo |
+```bash
+aws ssm put-parameter --type SecureString --name /ideafactory/insights-token --value "$(openssl rand -hex 24)" --region ap-south-1 --profile giftshop
+```
 
-## Deploy pipeline
+Demand is kept as daily totals (`pk = STAT#<date>`) for 400 days, with no visitor records.
 
-Every push to `main` that touches `portal/**` or `ideas/**` triggers `.github/workflows/deploy-portal.yml` — it builds Next.js, `s3 sync`s to the portal bucket, and invalidates CloudFront. Auth via OIDC role (set `AWS_DEPLOY_ROLE_ARN` in repo secrets).
+### Popular gifts
 
-See [`docs/SCHEDULE_SETUP.md`](docs/SCHEDULE_SETUP.md) for the daily trigger setup.
+One point for a shop link press or a wishlist add, at most once per person, gift and day, over the last 30 days. A gift needs 5 points in a list to be ranked there (`MIN_POINTS` in `infra/lambda/interest/popular.ts`), and a list needs 3 ranked gifts to replace our picks. Only the order is published, never the counts.
+
+### Wishlists
+
+No accounts. Creating a list returns an id for the public link and a key for the private editing link. Only a hash of the key is stored, so a lost key can't be recovered. Friends' marks are stored without names. Lists expire 400 days after the last change. Visitors can report a list, which emails you once, and you can delete it at `/insights/`.
+
+Code: `infra/lambda/interest/wishlists.ts`. Records: `WISHLIST#<id>` and `REPORT`.
+
+### Shop accounts
+
+1. A shop applies at `/partners/` and you get an email.
+2. Approve it at `/insights/`. Cognito emails the shop a temporary password, valid for 7 days. Accounts can't be created any other way.
+3. The shop adds gifts at `/shop-account/`. Links must be on the shop's own site. Each gift, and each change, waits for your approval. The approved version stays up in the meantime.
+4. You can pause, resume or remove a shop. Removing deletes its gifts and sign-in.
+
+Approved gifts load from the API in the browser, so they appear within about 5 minutes without a deploy. That also means they aren't in the static pages, `gifts.json` or `llms.txt`.
+
+Code: `infra/lambda/interest/shops.ts`. Records: `PARTNER` (applications), `SHOP`, `SHOPUSER` (Cognito user to shop) and `LISTING`. Cognito's own sender allows about 50 emails a day.
+
+Suggestions are stored in the `ideafactory-interest` table under `pk = SUGGESTION`.
+
+Pushes to `main` that touch `portal/**` deploy the site (`.github/workflows/deploy-portal.yml`).
+
+## The original startup-idea generator
+
+`ideas/` and `generator/` belong to the project's first version, a daily scored startup idea. The site no longer uses them. Setup notes are in `docs/SCHEDULE_SETUP.md`.

@@ -1,0 +1,102 @@
+# UniqueIdeas.in
+
+> A gift discovery site for India. Visitors describe the person, occasion, budget and interests, and get matching gift ideas with links to shops that sell them. Run by the team behind CreateMyGift and BoxTales.
+
+Prices are in Indian rupees. Content last updated 2027-01-01. We run CreateMyGift and BoxTales; other shops we link to are independent. How we choose: https://uniqueideas.in/shops/
+
+## Gift finder
+
+- [Find a gift](https://uniqueideas.in/find/): accepts a brief in the URL, for example https://uniqueideas.in/find/?for=unique-gifts-for-parents&occasion=unique-diwali-gifts&budget=1000
+- [Popular gifts](https://uniqueideas.in/popular/): ranked by what shoppers pressed or wished for in the last 30 days, by occasion, person and type
+- [Make a gift wishlist](https://uniqueideas.in/wishlists/): free, no account, takes links from any shop, and friends can mark what they are getting
+- [All data as JSON](https://uniqueideas.in/gifts.json): products, gift ideas and concepts
+
+## Gifts to order now
+
+- [Musical Photo Fridge Magnet](https://uniqueideas.in/gifts/musical-photo-fridge-magnet/): ₹899. A personalized magnetic keepsake with a built-in speaker that plays your chosen song. Add your photo, a heartfelt message, and a Spotify QR code so anyone can scan and stream the memory.
+- [BoxTales Kids — The Kahaani Box](https://uniqueideas.in/gifts/boxtales-kids/): ₹3,499 (pre-order). Place a 3D figurine on the magical cube and watch Panchatantra tales come alive with rich audio and LED animations. No screens, no Wi-Fi — just pure storytelling magic for ages 3–8.
+
+## Gift guides
+
+### [Unique Birthday Gift Ideas](https://uniqueideas.in/unique-gifts-for-birthday/)
+
+What is a good unique birthday gift? Pick something that carries a detail only you could add, such as a photo, a song or a voice note. Good options in India include a musical photo fridge magnet (₹899), an indoor plant in a good pot, a kalimba, or a class you take together. Match it to something they already enjoy, and allow about a week for anything personalised.
+
+### [Unique Gifts for Kids](https://uniqueideas.in/unique-gifts-for-kids/)
+
+What is a good unique gift for a child? Choose a gift that starts an activity. For ages 2 to 4, try picture books and chunky puzzles. For 5 to 7, screen-free story players, craft kits and magnetic tiles. For 8 to 10, science kits, strategy games and chapter books. Check the age label and small parts first, especially for children under three.
+
+### [Personalized Gift Ideas](https://uniqueideas.in/personalized-gifts/)
+
+What makes a good personalised gift? A specific memory matters more than a printed name. Use a photo from a day you both remember, a song that means something, or a few lines in your own words. Popular choices are photo magnets that play a song, illustrated family portraits and star maps. Check the spelling in the preview, and order one to two weeks ahead.
+
+### [Unique Anniversary Gift Ideas](https://uniqueideas.in/unique-anniversary-gifts/)
+
+What is a unique anniversary gift? Give something tied to your own story: a magnet that plays your song, a star map of the night you met, or an illustrated portrait from a favourite photo. If you would rather do something, book a pottery or cooking class for two. Add a handwritten note about one moment from the past year.
+
+### [Unique Gifts for Him](https://uniqueideas.in/unique-gifts-for-him/)
+
+What is a unique gift for a man who has everything? Improve something he uses every day, or support a hobby he already has. A slim leather card holder, a filter coffee set, a tracker tag for his keys or a small Bluetooth speaker all get used. For something sentimental, a photo magnet that plays a shared song costs ₹899.
+
+### [Unique Gifts for Her](https://uniqueideas.in/unique-gifts-for-her/)
+
+What is a unique gift for a woman? Start with something she mentioned and never bought. Dependable choices are a handloom stole, simple 925 silver jewellery in a style she already wears, a block printing kit or an indoor plant in a good pot. For a personal touch, add a note, or a photo and a song that you share.
+
+### [Unique Gifts Under ₹500](https://uniqueideas.in/unique-gifts-under-500/)
+
+What are good gifts under ₹500 in India? Small gifts work when they are well chosen. Under ₹500 you can find a tea sampler, a travel watercolour set, a scratch-off map of India, a small desk plant, a natural incense set or a book by an author they love. A handwritten note makes any of them feel more considered.
+
+### [Unique Gifts for Wife](https://uniqueideas.in/unique-gifts-for-wife/)
+
+What is a unique gift for a wife? Choose something that shows you were paying attention, or that gives her time back. Ideas include a spa visit on a day she picks, silver jewellery that matches what she wears, a star map of your wedding night, or a magnet with your photo that plays your song (₹899). Write down why you chose it.
+
+### [Unique Gifts for Girlfriend](https://uniqueideas.in/unique-gifts-for-girlfriend/)
+
+What is a unique gift for a girlfriend? A shared memory beats a generic romantic gift. Try a photo magnet that plays your song (₹899), a pottery class together, a star map of the day you met or a simple silver piece in her style. If you are in different cities, a recorded voice message with a small parcel means a lot.
+
+### [Unique Gifts for Parents](https://uniqueideas.in/unique-gifts-for-parents/)
+
+What is a unique gift for parents in India? Parents often value time and memories over objects. Good options are a digital photo frame loaded with family pictures, a retro radio, an illustrated family portrait or a brass urli for the home. Choose things that work without an app, and set them up yourself before you leave.
+
+### [Unique Gifts for Grandparents](https://uniqueideas.in/unique-gifts-for-grandparents/)
+
+What is a good gift for grandparents? Choose something simple to use that brings family closer. A digital photo frame filled before you give it, a retro radio with real knobs, large-print puzzle books or an electric heating pad all work well. Avoid anything that needs a password or regular updates. A recorded message from a grandchild costs nothing.
+
+### [Unique Diwali Gift Ideas 2027](https://uniqueideas.in/unique-diwali-gifts/)
+
+What is a unique Diwali gift other than sweets? Give something that comes out every year or gets used every day: a brass urli or diya, a wooden masala dabba, a tea sampler from Indian estates, block-printed bedding or a potted plant. In 2027 Diwali falls on 29 October. Order personalised gifts by early October, because deliveries slow down close to the festival.
+
+### [Unique Rakhi Gift Ideas](https://uniqueideas.in/unique-rakhi-gifts/)
+
+What is a unique Rakhi gift? Refer to something only the two of you would understand, such as a framed childhood photo or a magnet that plays a song from growing up (₹899). For something practical, try a Bluetooth speaker, an insulated bottle or a journal. In 2027 Raksha Bandhan is on 17 August. Post gifts to other cities at least a week before.
+
+### [Unique Wedding Gift Ideas](https://uniqueideas.in/unique-wedding-gifts/)
+
+What is a unique wedding gift in India? Give the couple something they will still use in ten years: a wooden masala dabba, a pair of handmade mugs, block-printed cotton bedding or a brass urli. For something personal, a star map or an illustrated portrait works well. Ask a close relative what they already have, and include a card with your names.
+
+### [Unique Gifts for Newborn Baby](https://uniqueideas.in/unique-gifts-for-newborn-baby/)
+
+What is a good gift for a newborn baby? Help the parents or mark the moment. Muslin swaddles always get used, a handprint and footprint kit records a size that is gone in a month, and Indian picture books last for years. Avoid small parts, strong scents and loose items for the cot. A cooked meal delivered to the parents is also very welcome.
+
+### [Unique Gifts for Teacher](https://uniqueideas.in/unique-gifts-for-teacher/)
+
+What is a good gift for a teacher in India? Keep it modest and personal. A handwritten note from the student matters most, and it goes well with a small desk plant, a tea sampler, a book or a refillable journal. A group gift with a message from each student avoids duplicates. Check the school rules on gifts first. Teachers' Day is 5 September.
+
+## Concepts open for votes (not on sale)
+
+- [The Voice Bouquet Frame](https://uniqueideas.in/ideas/voice-bouquet-frame/): A frame that holds many voices, each one a tap away.
+- [The One-Tap Bhajan Box](https://uniqueideas.in/ideas/one-tap-bhajan-box/): A bhajan player for parents who find phones tiring.
+- [Family Voice Story Cards](https://uniqueideas.in/ideas/family-voice-story-cards/): Dadi's stories, in Dadi's voice, for the grandchildren.
+- [The Birthday Time Capsule](https://uniqueideas.in/ideas/birthday-time-capsule/): One voice note for every birthday, sealed until the day.
+- [Open-When Voice Letters](https://uniqueideas.in/ideas/open-when-voice-letters/): "Open when you miss me", but you can hear it.
+- [The Tap-to-Play Rakhi](https://uniqueideas.in/ideas/tap-to-play-rakhi/): A rakhi that carries a message you can play back every year.
+- [The Heartbeat Keepsake Plaque](https://uniqueideas.in/ideas/heartbeat-keepsake-plaque/): A newborn's heartbeat, kept where you can hear it.
+- [The Spinning Vinyl Fridge Speaker](https://uniqueideas.in/ideas/vinyl-photo-magnet-speaker/): A tiny record player for the fridge, with discs that each hold a song.
+- [The Illuminated Art Light Frame](https://uniqueideas.in/ideas/anime-style-light-frame/): A glowing wall or desk frame with adjustable warm-to-cool light.
+- [The Dual-Name Illusion Plate](https://uniqueideas.in/ideas/dual-name-illusion-plate/): Two names, one plate. Each shows from a different angle.
+- [The Levitating Display Piece](https://uniqueideas.in/ideas/levitating-display-piece/): A small model that floats above its base.
+- [The Lithophane Photo Lamp](https://uniqueideas.in/ideas/lithophane-photo-lamp/): A photo that appears when the light comes on.
+- [The Mini Retro TV](https://uniqueideas.in/ideas/mini-retro-tv/): A tiny TV for your desk where every channel is yours.
+- [The Pixel Art Desk Clock](https://uniqueideas.in/ideas/pixel-art-desk-clock/): A glowing pixel display that shows the time, and your own pixel art.
+- [The Mini Desk Weather Station](https://uniqueideas.in/ideas/mini-desk-weather-station/): Temperature, humidity and forecast on a little screen.
+- [The LED Pixel Sand Clock](https://uniqueideas.in/ideas/led-pixel-sand-clock/): A digital hourglass where glowing pixels fall like sand.

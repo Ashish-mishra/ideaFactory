@@ -52,6 +52,17 @@ jobs:
             --stack-name IdfVotesStack \
             --query "Stacks[0].Outputs[?OutputKey=='VotesApiUrl'].OutputValue" \
             --output text)
+          # Optional: without it the notify-me and suggestion forms stay hidden.
+          INTEREST=$(aws cloudformation describe-stacks \
+            --stack-name IdfInterestStack \
+            --query "Stacks[0].Outputs[?OutputKey=='InterestApiUrl'].OutputValue" \
+            --output text) || { INTEREST=""; echo "::warning::IdfInterestStack output not readable; notify-me and suggestion forms will be hidden"; }
+          SHOP_CLIENT=$(aws cloudformation describe-stacks \
+            --stack-name IdfInterestStack \
+            --query "Stacks[0].Outputs[?OutputKey=='ShopClientId'].OutputValue" \
+            --output text) || { SHOP_CLIENT=""; echo "::warning::ShopClientId output not readable; shop sign-in will be unavailable"; }
+          echo "shopclient=$SHOP_CLIENT" >> "$GITHUB_OUTPUT"
+          echo "interest=$INTEREST" >> "$GITHUB_OUTPUT"
           echo "bucket=$BUCKET" >> "$GITHUB_OUTPUT"
           echo "dist=$DIST_ID" >> "$GITHUB_OUTPUT"
           echo "votes=$VOTES" >> "$GITHUB_OUTPUT"
@@ -64,6 +75,9 @@ jobs:
         working-directory: portal
         env:
           NEXT_PUBLIC_VOTES_API: ${{ steps.outputs.outputs.votes }}
+          NEXT_PUBLIC_INTEREST_API: ${{ steps.outputs.outputs.interest }}
+          NEXT_PUBLIC_SHOP_CLIENT_ID: ${{ steps.outputs.outputs.shopclient }}
+          NEXT_PUBLIC_AMAZON_TAG: ${{ vars.AMAZON_TAG }}
         run: |
           rm -rf out/ .next/
           unset BASE_PATH
@@ -80,6 +94,9 @@ jobs:
         working-directory: portal
         env:
           NEXT_PUBLIC_VOTES_API: ${{ steps.outputs.outputs.votes }}
+          NEXT_PUBLIC_INTEREST_API: ${{ steps.outputs.outputs.interest }}
+          NEXT_PUBLIC_SHOP_CLIENT_ID: ${{ steps.outputs.outputs.shopclient }}
+          NEXT_PUBLIC_AMAZON_TAG: ${{ vars.AMAZON_TAG }}
           BASE_PATH: /startups
         run: |
           rm -rf out/ .next/
@@ -96,3 +113,13 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "${{ steps.outputs.outputs.dist }}" \
             --paths "/*"
+
+      # Tells Bing, Yandex and others that use IndexNow which pages to re-crawl. Google does not use it.
+      - name: Notify search engines
+        continue-on-error: true
+        working-directory: portal
+        run: |
+          jq -n --arg key 8f3c1d7a5e9b4260a1c8d4f7b2e6093d --rawfile map public/sitemap.xml \
+            '{host: "uniqueideas.in", key: $key, urlList: [$map | scan("<loc>([^<]+)</loc>")[0]]}' > indexnow.json
+          curl --fail --silent --show-error --max-time 20 -X POST https://api.indexnow.org/indexnow \
+            -H "Content-Type: application/json; charset=utf-8" --data @indexnow.json
